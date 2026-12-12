@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nini FC</title>
-<meta name="claude:search" content="Site officiel de Nini FC, club de football. On y consulte l'effectif avec les stats des joueurs, le calendrier des 14 journées, la boutique officielle avec panier et les communiqués du club. Look de site de club pro, rayures bleu marine et bleu roi, écusson NINI, photos de présentation du maillot.">
+<meta name="claude:search" content="Site officiel de Nini FC, club de football. On y consulte l'effectif avec les stats des joueurs, le calendrier des 14 journées, la billetterie et la campagne d'abonnement, la boutique officielle avec panier et les communiqués du club. Look de site de club pro, rayures bleu marine et bleu roi, écusson NINI, photos de présentation du maillot.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -52,6 +52,7 @@ nav a[aria-current=page]{color:#fff;background:var(--royal)}
       <a href="#accueil">Accueil</a>
       <a href="#effectif">Effectif</a>
       <a href="#calendrier">Calendrier</a>
+      <a href="#billetterie">Billetterie</a>
       <a href="#boutique">Boutique</a>
       <a href="#infos">Infos</a>
       <a href="#club">Le club</a>
@@ -117,6 +118,7 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
         <h3>Prochain match</h3>
         <div class="match" id="nx"></div>
         <div class="cd" id="cd"></div>
+        <a class="cta" id="nxTk" href="#billetterie" style="margin-top:14px" hidden>Acheter des billets</a>
       </div>
     </div>
     <div class="panel">
@@ -147,6 +149,11 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
 </div></div>
 
 <style>
+.abo{position:relative;display:block;border-radius:18px;overflow:hidden;text-decoration:none;min-height:340px}
+.abo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.abo div{position:relative;padding:clamp(22px,4vw,40px);max-width:560px;min-height:340px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;background:linear-gradient(90deg,rgba(5,15,42,.95),rgba(5,15,42,.7) 75%,transparent)}
+.abo h2{margin:10px 0 8px}
+.abo p{color:#dbe3ff;margin:0 0 16px}
 .shopband{background:linear-gradient(90deg,var(--royal),#173fb8)}
 .sb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
 .sb img{border-radius:16px;aspect-ratio:4/3;width:100%;height:auto;object-fit:cover;object-position:50% 30%}
@@ -157,6 +164,12 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
 .partners span{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:28px;color:#c9d3ee}
 .partners small{display:block;font-size:13px;color:var(--mute);font-family:Barlow,sans-serif;font-weight:500;text-align:center}
 </style>
+<div class="band" style="padding-top:0"><div class="wrap">
+  <a class="abo" href="#billetterie">
+    <img src="stade.jpg" alt="" loading="lazy">
+    <div><span class="pill">Billetterie</span><h2>Campagne d'abonnement <span style="white-space:nowrap">2026-27</span></h2><p>Sept matchs au Google Izy Park, la même place à chaque rencontre, à partir de 79 €.</p><span class="cta">S'abonner</span></div>
+  </a>
+</div></div>
 <div class="shopband band"><div class="wrap">
   <div class="sb">
     <img src="kit-front.jpg" alt="Maillot domicile Nini FC 2026-27" width="560" height="725">
@@ -241,6 +254,109 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
   <div class="legend"><span><i></i>Match à domicile</span><span><i class="w"></i>Match à l'extérieur</span><span>14 journées, chaque adversaire affronté à domicile et à l'extérieur.</span></div>
   <div class="cal" id="cal"></div>
 </div></div>
+</section>
+
+<!-- BILLETTERIE -->
+<section data-view="billetterie" hidden>
+<style>
+.tkhero{min-height:min(70vh,560px)}
+.tkhero::after{background:linear-gradient(90deg,rgba(5,15,42,.9),rgba(5,15,42,.35) 65%,rgba(5,15,42,.15)),linear-gradient(180deg,transparent 50%,rgba(5,15,42,.9))}
+.tkhero h1{font-size:clamp(38px,6vw,72px)}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:22px}
+.zn{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;border-top:6px solid var(--zc)}
+.zn h3{font-size:28px}
+.zn .where{font-size:14px;color:var(--mute);margin-top:-4px}
+.zn .px{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:40px;line-height:1}
+.zn .px small{font-family:Barlow,sans-serif;font-size:15px;font-weight:500;color:var(--mute);margin-left:4px}
+.zn ul{margin:0;padding-left:18px;color:#dbe3ff;font-size:15px}
+.zn .add{margin-top:auto}
+.plan{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.plan svg{width:100%;height:auto}
+.plan svg path{cursor:pointer;transition:opacity .15s}
+.plan svg path:hover{opacity:.8}
+.plan dl{margin:0;display:grid;gap:10px}
+.plan dl div{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.plan dl i{width:18px;height:18px;border-radius:4px;background:var(--zc)}
+.plan dt{font-weight:700}
+.plan dd{margin:0;color:var(--mute);font-size:14px}
+@media(max-width:760px){.plan{grid-template-columns:minmax(0,1fr)}}
+.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+.perks div{background:var(--navy);border-radius:12px;padding:14px 16px}
+.perks b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:22px;margin-bottom:4px}
+.perks span{color:#dbe3ff;font-size:15px}
+.tkl{display:grid;gap:10px;margin-top:22px}
+.tkm{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--royal);border-radius:14px;padding:12px 16px}
+.tkm .j{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:30px;line-height:1}
+.tkm .j span{display:block;font-size:13px;font-family:Barlow,sans-serif;font-weight:500;color:var(--mute)}
+.tkm .vs{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;line-height:1.15}
+.tkm .vs span{display:block;font-family:Barlow,sans-serif;font-size:14px;font-weight:500;color:var(--mute)}
+.tkm button{min-height:46px;padding:0 18px;border:0;border-radius:10px;background:#fff;color:var(--navy);font-weight:700}
+@media(max-width:520px){.tkm{grid-template-columns:54px minmax(0,1fr)}.tkm button{grid-column:1/-1}}
+.facts2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+.facts2 div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.facts2 b{display:block;margin-bottom:4px}
+.facts2 span{color:#dbe3ff;font-size:15px}
+#tk label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+#tk select{width:100%;font:16px Barlow,sans-serif;min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--deep);color:#fff;padding:0 10px}
+#tkSub{color:#dbe3ff;margin:0}
+</style>
+<div class="hero tkhero">
+  <img src="stade.jpg" alt="Les supporters de Nini FC devant le Google Izy Park illuminé en bleu" width="1600" height="900">
+  <div class="wrap">
+    <span class="pill">Campagne d'abonnement 2026-27</span>
+    <h1>Abonnez-vous au Google Izy Park</h1>
+    <p>Sept matchs à domicile, la même place à chaque rencontre, à partir de 79 €. La campagne reste ouverte jusqu'au 19 décembre, jour de la réception de Valimches CF.</p>
+    <a class="cta" href="#billetterie" data-go="abos">Choisir mon abonnement</a><a class="cta ghost" href="#billetterie" data-go="billets">Billets à l'unité</a>
+  </div>
+</div>
+
+<div class="band" id="abos"><div class="wrap">
+  <div class="hd"><h2>Abonnements</h2><span class="small">Tarif réduit pour les moins de 18 ans</span></div>
+  <div class="zones" id="zones"></div>
+  <h3 style="font-size:30px;margin-top:40px">Ce que comprend l'abonnement</h3>
+  <div class="perks">
+    <div><b>Une place attitrée</b><span>Le même siège pour les sept matchs du club au Google Izy Park.</span></div>
+    <div><b>Carte d'abonné</b><span>Carte nominative à l'écusson NINI, à présenter aux portes ou sur smartphone.</span></div>
+    <div><b>Remise boutique</b><span>10 % sur toute la boutique officielle pendant la saison, maillots compris.</span></div>
+    <div><b>Accès prioritaire</b><span>Une file réservée aux abonnés à chaque porte du stade.</span></div>
+  </div>
+</div></div>
+
+<div class="band" style="background:var(--deep)"><div class="wrap">
+  <h2>Plan du stade</h2>
+  <p class="small">Une tribune unique fait le tour de la pelouse, divisée en quatre zones. Touchez une zone pour réserver.</p>
+  <div class="plan" style="margin-top:18px">
+    <svg viewBox="0 0 400 300" role="img" aria-label="Plan du Google Izy Park" id="planSvg"></svg>
+    <dl id="planLeg"></dl>
+  </div>
+</div></div>
+
+<div class="band" id="billets"><div class="wrap">
+  <h2>Billets à l'unité</h2>
+  <p class="small">Matchs de Nini FC au Google Izy Park.</p>
+  <div class="tkl" id="tkl"></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2>Infos pratiques</h2>
+  <div class="facts2">
+    <div><b>Ouverture des portes</b><span>1 h 30 avant le coup d'envoi.</span></div>
+    <div><b>Billets sur smartphone</b><span>Les billets et cartes d'abonné s'affichent sur mobile et se scannent aux portes.</span></div>
+    <div><b>Guichets</b><span>Ouverts les jours de match, porte 1, dans la limite des places disponibles.</span></div>
+    <div><b>Accessibilité</b><span>Places réservées aux personnes à mobilité réduite et à leur accompagnateur en Tribune Centrale.</span></div>
+  </div>
+</div></div>
+
+<dialog id="tk">
+  <h3 id="tkT">Réserver</h3>
+  <p id="tkSub"></p>
+  <label for="tkZ">Zone</label><select id="tkZ"></select>
+  <label for="tkR">Tarif</label><select id="tkR"><option value="p">Plein tarif</option><option value="r">Moins de 18 ans</option></select>
+  <label for="tkQ">Nombre de places</label><select id="tkQ"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+  <p id="tkTot" style="font-weight:700;margin:14px 0 0"></p>
+  <p id="tkMsg" style="margin:10px 0 0;color:#dbe3ff"></p>
+  <div class="dlgb"><button class="p" id="tkGo" type="button">Valider</button><button id="tkX" type="button">Fermer</button></div>
+</dialog>
 </section>
 
 <!-- BOUTIQUE -->
@@ -451,6 +567,7 @@ function home(){
     const venue=nxt[4]?"Google Izy Park":"À l'extérieur";
     $("#nxLabel").textContent=`Journée ${nxt[0]} · ${nxt[6]} · ${venue}`;
     $("#nx").innerHTML=vs(nxt,"VS");
+    $("#nxTk").hidden=!nxt[4];
     const [h,mi]=(KICK[nxt[0]]||"17:00").split(":").map(Number);
     const tgt=pd(nxt[1]);tgt.setHours(h,mi);
     const tick=()=>{let s=Math.max(0,(tgt-new Date())/1000|0);const d=s/86400|0;s%=86400;const hh=s/3600|0;s%=3600;const mm=s/60|0;
@@ -533,6 +650,49 @@ function article(id){
   <div class="more"><div class="hd"><h2 style="font-size:32px">À lire aussi</h2><a class="small" href="#infos">Toutes les actualités</a></div><div class="top4">${others.map(card).join("")}</div></div>`;
 }
 
+/* Billetterie */
+const ZONES=[
+ {id:"kop",n:"Kop Nini",w:"Virage nord, places debout",c:"#2350d8",abo:[79,49],m:[14,9],li:["L'ambiance des supporters","Tifos et chants les soirs de match"]},
+ {id:"fam",n:"Virage Famille",w:"Virage sud",c:"#6f95ff",abo:[99,49],m:[17,9],li:["Espace réservé aux familles","Animations pour les enfants avant le match"]},
+ {id:"lat",n:"Latérale Est",w:"Le long de la pelouse, côté est",c:"#ffffff",abo:[139,79],m:[24,14],li:["Vue sur toute la longueur du terrain","Places assises numérotées"]},
+ {id:"cen",n:"Tribune Centrale",w:"Côté ouest, face aux caméras",c:"#c9a94b",abo:[189,109],m:[32,19],li:["Meilleure vue du stade","Au niveau des bancs de touche"]}
+];
+let tkCtx=null;
+function tickets(){
+  $("#zones").innerHTML=ZONES.map(z=>`<article class="zn" style="--zc:${z.c}"><h3>${esc(z.n)}</h3><div class="where">${esc(z.w)}</div>
+    <div class="px">${z.abo[0]} €<small>les 7 matchs</small></div><div class="small">Moins de 18 ans : ${z.abo[1]} €</div>
+    <ul>${z.li.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>
+    <button class="add" type="button" data-abo="${z.id}">S'abonner</button></article>`).join("");
+  const ring=(a0,a1)=>{const cx=200,cy=150,R1=[180,135],R0=[132,95],pt=(r,a)=>`${cx+r[0]*Math.cos(a)} ${cy+r[1]*Math.sin(a)}`;
+    return `M${pt(R1,a0)} A${R1[0]} ${R1[1]} 0 0 1 ${pt(R1,a1)} L${pt(R0,a1)} A${R0[0]} ${R0[1]} 0 0 0 ${pt(R0,a0)} Z`};
+  const d=Math.PI/180, arcs={lat:[-50,50],fam:[52,128],cen:[130,230],kop:[232,308]};
+  $("#planSvg").innerHTML=ZONES.map(z=>`<path d="${ring(arcs[z.id][0]*d,arcs[z.id][1]*d)}" fill="${z.c}" data-z="${z.id}"><title>${esc(z.n)}</title></path>`).join("")
+    +`<rect x="125" y="95" width="150" height="110" rx="6" fill="#1f7a3e"/><rect x="125" y="95" width="150" height="110" rx="6" fill="none" stroke="#fff" stroke-opacity=".7"/><line x1="200" y1="95" x2="200" y2="205" stroke="#fff" stroke-opacity=".7"/><circle cx="200" cy="150" r="16" fill="none" stroke="#fff" stroke-opacity=".7"/>`;
+  $("#planLeg").innerHTML=ZONES.map(z=>`<div style="--zc:${z.c}"><i></i><dt>${esc(z.n)}</dt><dd>dès ${z.m[0]} €</dd></div>`).join("");
+  const today=new Date();today.setHours(0,0,0,0);
+  $("#tkl").innerHTML=M.filter(m=>m[4]&&pd(m[2])>=today).map(m=>`<div class="tkm"><div class="j">J${m[0]}<span>Domicile</span></div>
+    <div class="vs">Nini FC - ${esc(m[3])}<span>${esc(m[6])}</span></div><button type="button" data-match="${m[0]}">Réserver, dès 14 €</button></div>`).join("");
+  $("#tkZ").innerHTML=ZONES.map(z=>`<option value="${z.id}">${esc(z.n)}</option>`).join("");
+}
+function tkOpen(ctx){
+  tkCtx=ctx;$("#tkMsg").textContent="";
+  if(ctx.abo){$("#tkT").textContent="Abonnement 2026-27";$("#tkSub").textContent="Sept matchs au Google Izy Park";}
+  else{const m=M.find(x=>x[0]==ctx.match);$("#tkT").textContent=`Nini FC - ${m[3]}`;$("#tkSub").textContent=`Journée ${m[0]} · ${m[6]}`;}
+  if(ctx.zone)$("#tkZ").value=ctx.zone;
+  tkTot();$("#tk").showModal();
+}
+function tkTot(){if(!tkCtx)return;const z=ZONES.find(z=>z.id===$("#tkZ").value),k=$("#tkR").value==="r"?1:0,q=+$("#tkQ").value;
+  const u=(tkCtx.abo?z.abo:z.m)[k];$("#tkTot").textContent=`Total : ${u*q} € (${q} × ${u} €)`;}
+["tkZ","tkR","tkQ"].forEach(i=>$("#"+i).addEventListener("change",tkTot));
+$("#tkGo").addEventListener("click",()=>{$("#tkMsg").textContent="La vente en ligne ouvre bientôt. Les guichets du Google Izy Park sont ouverts les jours de match."});
+$("#tkX").addEventListener("click",()=>$("#tk").close());
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-abo]");if(a)return tkOpen({abo:1,zone:a.dataset.abo});
+  const b=e.target.closest("[data-match]");if(b)return tkOpen({match:+b.dataset.match});
+  const p=e.target.closest("#planSvg [data-z]");if(p)return tkOpen({abo:1,zone:p.dataset.z});
+  const g=e.target.closest("[data-go]");if(g){e.preventDefault();if(location.hash!=="#billetterie"){location.hash="#billetterie";setTimeout(()=>$("#"+g.dataset.go).scrollIntoView(),50)}else $("#"+g.dataset.go).scrollIntoView({behavior:"smooth"})}
+});
+
 /* Routage */
 const views=[...document.querySelectorAll("[data-view]")];
 function route(){
@@ -549,7 +709,7 @@ function route(){
 addEventListener("hashchange",route);
 $("#burger").addEventListener("click",()=>{const o=$("#nav").classList.toggle("open");$("#burger").setAttribute("aria-expanded",o)});
 $("#nav").addEventListener("click",e=>{if(e.target.closest("a")){$("#nav").classList.remove("open");$("#burger").setAttribute("aria-expanded","false")}});
-home();squad();cal();shop();save();route();
+home();squad();cal();tickets();shop();save();route();
 }
 </script>
 </body>
