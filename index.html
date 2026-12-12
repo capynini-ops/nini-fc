@@ -222,21 +222,23 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
 .fx{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
 .fx .j{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:30px;line-height:1}
 .fx .j span{display:block;font-size:13px;font-family:Barlow,sans-serif;font-weight:500;color:var(--mute)}
-.fx .opp{display:flex;align-items:center;gap:12px}
-.fx .opp svg{width:40px;height:40px;flex:none}
-.fx .opp b{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;display:block;line-height:1.1}
+.fx .opp{text-align:center;font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;line-height:1.15}
+.fx .opp .us{color:#fff}
+.fx .opp .sep{color:var(--mute);margin:0 8px}
 .fx .r{text-align:right;font-size:14px;color:var(--mute)}
 .fx .r b{display:block;color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:20px}
 .fx.home{border-left:6px solid var(--royal)}
+.fx.away{border-left:6px solid #fff}
 .fx.now{background:var(--royal)}
 .fx.now .r,.fx.now .j span{color:#e6ecff}
 .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:8px}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--royal);vertical-align:-2px;margin-right:6px}
+.legend i.w{background:#fff}
 @media(max-width:520px){.fx{grid-template-columns:54px minmax(0,1fr);}.fx .r{grid-column:1/-1;text-align:left;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.fx .r b{display:inline}}
 </style>
 <div class="band"><div class="wrap">
   <h2>Calendrier de la saison</h2>
-  <div class="legend"><span><i></i>Match à domicile</span><span>14 journées, chaque adversaire affronté à domicile et à l'extérieur.</span></div>
+  <div class="legend"><span><i></i>Match à domicile</span><span><i class="w"></i>Match à l'extérieur</span><span>14 journées, chaque adversaire affronté à domicile et à l'extérieur.</span></div>
   <div class="cal" id="cal"></div>
 </div></div>
 </section>
@@ -472,8 +474,8 @@ function squad(){
 function cal(){
   const today=new Date();today.setHours(0,0,0,0);
   $("#cal").innerHTML=M.map(m=>{const live=pd(m[1])<=today&&pd(m[2])>=today;
-    return `<div class="fx ${m[4]?"home":""} ${live?"now":""}"><div class="j">J${m[0]}<span>${m[4]?"Domicile":"Extérieur"}</span></div>
-    <div class="opp">${mini(m[3])}<div><b>${esc(m[3])}</b><span class="small" style="${live?"color:#e6ecff":""}">${m[4]?"Google Izy Park":"À l'extérieur"}</span></div></div>
+    return `<div class="fx ${m[4]?"home":"away"} ${live?"now":""}"><div class="j">J${m[0]}<span>${m[4]?"Domicile":"Extérieur"}</span></div>
+    <div class="opp">${m[4]?`<span class="us">Nini FC</span><span class="sep">-</span>${esc(m[3])}`:`${esc(m[3])}<span class="sep">-</span><span class="us">Nini FC</span>`}</div>
     <div class="r"><b>${live?"En cours · 0-0":esc(m[6].split(",")[0])}</b>${live?esc(m[6]):(m[6].split(",")[1]||"").trim()}</div></div>`}).join("");
 }
 
