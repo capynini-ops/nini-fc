@@ -69,20 +69,49 @@ nav a[aria-current=page]{color:#fff;background:var(--royal)}
 .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,15,42,0) 30%,rgba(5,15,42,.92) 88%)}
 .hero .wrap{position:relative;z-index:1;width:100%;padding-block:clamp(28px,5vw,56px)}
-.hero h1{font-size:clamp(40px,7vw,84px);max-width:16ch}
+.hero h1,.hero .h1{font-size:clamp(40px,7vw,84px);max-width:16ch}
+.car{position:relative;display:grid;background:var(--deep)}
+.car>.hero{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s}
+.car>.hero.on{opacity:1;visibility:visible}
+.car>.hero .wrap{padding-bottom:84px}
+.carc{position:absolute;z-index:2;left:0;right:0;bottom:22px;margin:0 auto;max-width:1240px;padding-inline:max(16px,4vw);display:flex;align-items:center;gap:8px;pointer-events:none}
+.carc>*{pointer-events:auto}
+.carc button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(5,15,42,.5);color:#fff;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center}
+.carc #carPause{font-size:12px;letter-spacing:-1px;margin-left:6px}
+.dots{display:flex;gap:4px}
+.dots button{width:44px;height:44px;border:0;background:transparent;border-radius:0;padding:0}
+.dots button::before{content:"";display:block;margin:auto;width:28px;height:4px;border-radius:2px;background:rgba(255,255,255,.4)}
+.dots button[aria-current=true]::before{background:#fff}
 .hero p{max-width:56ch;color:#dbe3ff;margin:12px 0 20px}
 .cta{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:10px;background:#fff;color:var(--navy);font-weight:700;text-decoration:none;margin:0 8px 8px 0}
 .cta.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}
 .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--royal);font-weight:600;font-size:14px}
 </style>
-<div class="hero">
+<div class="car" id="car" aria-roledescription="carrousel" aria-label="À la une">
+<div class="hero tkhero on" role="group" aria-roledescription="diapositive" aria-label="1 sur 2">
+  <img src="stade.jpg" alt="Les supporters de Nini FC devant le Google Izy Park illuminé en bleu" width="1600" height="900">
+  <div class="wrap">
+    <span class="pill">Billetterie</span>
+    <h1>Campagne d'abonnement <span style="white-space:nowrap">2026-27</span></h1>
+    <p>Sept matchs au Google Izy Park, la même place à chaque rencontre, à partir de 79 €. La campagne reste ouverte jusqu'au 19 décembre.</p>
+    <a class="cta" href="#billetterie">S'abonner</a><a class="cta ghost" href="#billetterie" data-go="billets">Billets à l'unité</a>
+  </div>
+</div>
+<div class="hero" role="group" aria-roledescription="diapositive" aria-label="2 sur 2" aria-hidden="true">
   <img src="kits3.jpg" alt="Jonathan David en maillot third, Nico Williams en maillot domicile et Marc Bartra en maillot extérieur" width="1400" height="933">
   <div class="wrap">
     <span class="pill">Maillots 2026-27</span>
-    <h1>Nouveaux maillots pour la saison !</h1>
+    <h2 class="h1">Nouveaux maillots pour la saison !</h2>
     <p>Domicile, extérieur et third : Jonathan David, Nico Williams et Marc Bartra présentent les trois maillots de la deuxième saison du club.</p>
     <a class="cta" href="#actu-nouveaux-maillots-pour-la-saison">Lire l'article</a><a class="cta ghost" href="#boutique">Acheter le maillot</a>
   </div>
+</div>
+<div class="carc">
+  <button type="button" id="carPrev" aria-label="Diapositive précédente">‹</button>
+  <div class="dots" id="carDots"></div>
+  <button type="button" id="carNext" aria-label="Diapositive suivante">›</button>
+  <button type="button" id="carPause" aria-label="Mettre en pause le défilement">❚❚</button>
+</div>
 </div>
 
 <style>
@@ -149,11 +178,6 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
 </div></div>
 
 <style>
-.abo{position:relative;display:block;border-radius:18px;overflow:hidden;text-decoration:none;min-height:340px}
-.abo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.abo div{position:relative;padding:clamp(22px,4vw,40px);max-width:560px;min-height:340px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;background:linear-gradient(90deg,rgba(5,15,42,.95),rgba(5,15,42,.7) 75%,transparent)}
-.abo h2{margin:10px 0 8px}
-.abo p{color:#dbe3ff;margin:0 0 16px}
 .shopband{background:linear-gradient(90deg,var(--royal),#173fb8)}
 .sb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
 .sb img{border-radius:16px;aspect-ratio:4/3;width:100%;height:auto;object-fit:cover;object-position:50% 30%}
@@ -164,12 +188,6 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
 .partners span{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:28px;color:#c9d3ee}
 .partners small{display:block;font-size:13px;color:var(--mute);font-family:Barlow,sans-serif;font-weight:500;text-align:center}
 </style>
-<div class="band" style="padding-top:0"><div class="wrap">
-  <a class="abo" href="#billetterie">
-    <img src="stade.jpg" alt="" loading="lazy">
-    <div><span class="pill">Billetterie</span><h2>Campagne d'abonnement <span style="white-space:nowrap">2026-27</span></h2><p>Sept matchs au Google Izy Park, la même place à chaque rencontre, à partir de 79 €.</p><span class="cta">S'abonner</span></div>
-  </a>
-</div></div>
 <div class="shopband band"><div class="wrap">
   <div class="sb">
     <img src="kit-front.jpg" alt="Maillot domicile Nini FC 2026-27" width="560" height="725">
@@ -692,6 +710,20 @@ document.addEventListener("click",e=>{
   const p=e.target.closest("#planSvg [data-z]");if(p)return tkOpen({abo:1,zone:p.dataset.z});
   const g=e.target.closest("[data-go]");if(g){e.preventDefault();if(location.hash!=="#billetterie"){location.hash="#billetterie";setTimeout(()=>$("#"+g.dataset.go).scrollIntoView(),50)}else $("#"+g.dataset.go).scrollIntoView({behavior:"smooth"})}
 });
+
+/* Carrousel */
+(function(){
+  const s=[...document.querySelectorAll("#car>.hero")];let i=0,paused=false,hover=false,t;
+  $("#carDots").innerHTML=s.map((_,k)=>`<button type="button" aria-label="Diapositive ${k+1}"></button>`).join("");
+  const dots=[...$("#carDots").children];
+  const show=k=>{i=(k+s.length)%s.length;s.forEach((e,j)=>{e.classList.toggle("on",j===i);e.setAttribute("aria-hidden",j!==i);e.inert=j!==i});dots.forEach((d,j)=>d.setAttribute("aria-current",j===i))};
+  const arm=()=>{clearInterval(t);t=setInterval(()=>{if(!paused&&!hover&&!document.hidden)show(i+1)},10000)};
+  $("#carPrev").onclick=()=>{show(i-1);arm()};$("#carNext").onclick=()=>{show(i+1);arm()};
+  dots.forEach((d,k)=>d.onclick=()=>{show(k);arm()});
+  $("#carPause").onclick=e=>{paused=!paused;e.currentTarget.textContent=paused?"▶":"❚❚";e.currentTarget.setAttribute("aria-label",paused?"Reprendre le défilement":"Mettre en pause le défilement")};
+  const c=$("#car");c.addEventListener("mouseenter",()=>hover=true);c.addEventListener("mouseleave",()=>hover=false);
+  show(0);arm();
+})();
 
 /* Routage */
 const views=[...document.querySelectorAll("[data-view]")];
