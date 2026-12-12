@@ -298,7 +298,10 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
 .plan dt{font-weight:700}
 .plan dd{margin:0;color:var(--mute);font-size:14px}
 @media(max-width:760px){.plan{grid-template-columns:minmax(0,1fr)}}
-.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+.perkw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:44px}
+.perkw img{border-radius:16px;width:100%;aspect-ratio:3/2;object-fit:cover}
+@media(max-width:860px){.perkw{grid-template-columns:minmax(0,1fr)}}
+.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
 .perks div{background:var(--navy);border-radius:12px;padding:14px 16px}
 .perks b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:22px;margin-bottom:4px}
 .perks span{color:#dbe3ff;font-size:15px}
@@ -331,12 +334,17 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
 <div class="band" id="abos"><div class="wrap">
   <div class="hd"><h2>Abonnements</h2><span class="small">Tarif réduit pour les moins de 18 ans</span></div>
   <div class="zones" id="zones"></div>
-  <h3 style="font-size:30px;margin-top:40px">Ce que comprend l'abonnement</h3>
+  <div class="perkw">
+  <img src="carte-abonne.jpg" alt="Carte d'abonné Nini FC saison 2026-2027 posée sur un siège du Google Izy Park" width="1200" height="800" loading="lazy">
+  <div>
+  <h3 style="font-size:30px">Ce que comprend l'abonnement</h3>
   <div class="perks">
     <div><b>Une place attitrée</b><span>Le même siège pour les sept matchs du club au Google Izy Park.</span></div>
     <div><b>Carte d'abonné</b><span>Carte nominative à l'écusson NINI, à présenter aux portes ou sur smartphone.</span></div>
     <div><b>Remise boutique</b><span>10 % sur toute la boutique officielle pendant la saison, maillots compris.</span></div>
     <div><b>Accès prioritaire</b><span>Une file réservée aux abonnés à chaque porte du stade.</span></div>
+  </div>
+  </div>
   </div>
 </div></div>
 
