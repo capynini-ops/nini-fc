@@ -321,6 +321,16 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
 .facts2 b{display:block;margin-bottom:4px}
 .facts2 span{color:#dbe3ff;font-size:15px}
 #tk label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+.tkd{width:min(880px,94vw);max-height:92vh;overflow:auto}
+.tkgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;margin-top:14px}
+@media(max-width:700px){.tkgrid{grid-template-columns:minmax(0,1fr)}}
+.tkstep{margin:0 0 8px;font-weight:700}
+#tkPlan{width:100%}
+.tkz{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tkz button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-align:left;font-size:14px}
+.tkz button[aria-pressed=true]{border-color:#fff;box-shadow:inset 0 0 0 1px #fff}
+.tkz button span{flex:1}
+.tkz button em{font-style:normal;color:var(--mute);font-size:13px}
 #tk select{width:100%;font:16px Barlow,sans-serif;min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--deep);color:#fff;padding:0 10px}
 #tkSub{color:#dbe3ff;margin:0}
 </style>
@@ -376,15 +386,24 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
   </div>
 </div></div>
 
-<dialog id="tk">
+<dialog id="tk" class="tkd">
   <h3 id="tkT">Réserver</h3>
   <p id="tkSub"></p>
-  <label for="tkZ">Zone</label><select id="tkZ"></select>
-  <label for="tkR">Tarif</label><select id="tkR"><option value="p">Plein tarif</option><option value="r">Moins de 18 ans</option></select>
-  <label for="tkQ">Nombre de places</label><select id="tkQ"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
-  <p id="tkTot" style="font-weight:700;margin:14px 0 0"></p>
-  <p id="tkMsg" style="margin:10px 0 0;color:#dbe3ff"></p>
-  <div class="dlgb"><button class="p" id="tkGo" type="button">Valider</button><button id="tkX" type="button">Fermer</button></div>
+  <div class="tkgrid">
+    <div>
+      <p class="tkstep">Choisissez votre zone sur le plan</p>
+      <img id="tkPlan" src="plan-stade.png" alt="Plan du Google Izy Park, chaque couleur correspond à une zone" width="1600" height="1185">
+      <div class="tkz" id="tkZones" role="group" aria-label="Zone"></div>
+    </div>
+    <div>
+      <label for="tkB">Bloc</label><select id="tkB"></select>
+      <label for="tkR">Tarif</label><select id="tkR"><option value="p">Plein tarif</option><option value="r">Moins de 18 ans</option></select>
+      <label for="tkQ">Nombre de places</label><select id="tkQ"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+      <p id="tkTot" style="font-weight:700;margin:16px 0 0"></p>
+      <p id="tkMsg" style="margin:10px 0 0;color:#dbe3ff"></p>
+      <div class="dlgb"><button class="p" id="tkGo" type="button">Valider</button><button id="tkX" type="button">Fermer</button></div>
+    </div>
+  </div>
 </dialog>
 </section>
 
@@ -681,26 +700,27 @@ function article(id){
 
 /* Billetterie */
 const ZONES=[
- {id:"kop",n:"Kop Nini",w:"Tribune nord, places debout",c:"#082859",b:"Blocs 101 à 106, 131 à 136, 201 à 203, 216 à 218, 301 à 306 et 331 à 336",abo:[79,49],m:[14,9],li:["L'ambiance des supporters","Tifos et chants les soirs de match"]},
- {id:"fam",n:"Virage Famille",w:"Tribune sud, côté bancs de touche",c:"#91d2fd",b:"Blocs 113 à 124, 207 à 212 et 313 à 324",abo:[99,49],m:[17,9],li:["Espace réservé aux familles","Animations pour les enfants avant le match"]},
- {id:"lat",n:"Latérale Est",w:"Tribune est",c:"#ffffff",b:"Blocs 107 à 112, 204 à 206 et 307 à 312",abo:[139,79],m:[24,14],li:["Vue dans l'axe du terrain","Places assises numérotées"]},
- {id:"cen",n:"Tribune Centrale",w:"Tribune ouest",c:"#deb456",b:"Blocs 125 à 130, 213 à 215 et 325 à 330",abo:[189,109],m:[32,19],li:["Meilleure vue du stade","Places assises numérotées"]}
+ {id:"kop",bl:[[101,106],[131,136],[201,203],[216,218],[301,306],[331,336]],n:"Kop Nini",w:"Tribune nord, places debout",c:"#082859",b:"Blocs 101 à 106, 131 à 136, 201 à 203, 216 à 218, 301 à 306 et 331 à 336",abo:[79,49],m:[14,9],li:["L'ambiance des supporters","Tifos et chants les soirs de match"]},
+ {id:"fam",bl:[[113,124],[207,212],[313,324]],n:"Virage Famille",w:"Tribune sud, côté bancs de touche",c:"#91d2fd",b:"Blocs 113 à 124, 207 à 212 et 313 à 324",abo:[99,49],m:[17,9],li:["Espace réservé aux familles","Animations pour les enfants avant le match"]},
+ {id:"lat",bl:[[107,112],[204,206],[307,312]],n:"Latérale Est",w:"Tribune est",c:"#ffffff",b:"Blocs 107 à 112, 204 à 206 et 307 à 312",abo:[139,79],m:[24,14],li:["Vue dans l'axe du terrain","Places assises numérotées"]},
+ {id:"cen",bl:[[125,130],[213,215],[325,330]],n:"Tribune Centrale",w:"Tribune ouest",c:"#deb456",b:"Blocs 125 à 130, 213 à 215 et 325 à 330",abo:[189,109],m:[32,19],li:["Meilleure vue du stade","Places assises numérotées"]}
 ];
-let tkCtx=null;
+let tkCtx=null,tkZone=null;
+const MINP=Math.min(...ZONES.map(z=>z.m[1]));
 function tickets(){
   $("#zones").innerHTML=ZONES.map(z=>`<article class="zn" style="--zc:${z.c}"><h3><i class="sw"></i>${esc(z.n)}</h3><div class="where">${esc(z.w)}</div>
     <div class="px">${z.abo[0]} €<small>les 7 matchs</small></div><div class="small">Moins de 18 ans : ${z.abo[1]} €</div>
     <ul>${z.li.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>
     <button class="add" type="button" data-abo="${z.id}">S'abonner</button></article>`).join("");
-  $("#planLeg").innerHTML=ZONES.map(z=>`<button type="button" data-abo="${z.id}" style="--zc:${z.c}"><i class="sw"></i><span><b>${esc(z.n)}</b><small>${esc(z.b)}</small></span><em>dès ${z.m[0]} €</em></button>`).join("");
-  planMap();
+  $("#planLeg").innerHTML=ZONES.map(z=>`<button type="button" data-abo="${z.id}" style="--zc:${z.c}"><i class="sw"></i><span><b>${esc(z.n)}</b><small>${esc(z.b)}</small></span><em>dès ${z.m[1]} €</em></button>`).join("");
+  planMap($("#planImg"),z=>tkOpen({abo:1,zone:z.id}));
   const today=new Date();today.setHours(0,0,0,0);
   $("#tkl").innerHTML=M.filter(m=>m[4]&&pd(m[2])>=today).map(m=>`<div class="tkm"><div class="j">J${m[0]}<span>Domicile</span></div>
-    <div class="vs">Nini FC - ${esc(m[3])}<span>${esc(m[6])}</span></div><button type="button" data-match="${m[0]}">Réserver, dès 14 €</button></div>`).join("");
-  $("#tkZ").innerHTML=ZONES.map(z=>`<option value="${z.id}">${esc(z.n)}</option>`).join("");
+    <div class="vs">Nini FC - ${esc(m[3])}<span>${esc(m[6])}</span></div><button type="button" data-match="${m[0]}">Réserver, dès ${MINP} €</button></div>`).join("");
+  planMap($("#tkPlan"),z=>tkSetZone(z.id));
 }
-function planMap(){
-  const img=$("#planImg"),cv=document.createElement("canvas");let ctx=null;
+function planMap(img,pick){
+  const cv=document.createElement("canvas");let ctx=null;
   const load=()=>{try{cv.width=img.naturalWidth;cv.height=img.naturalHeight;ctx=cv.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0);ctx.getImageData(0,0,1,1)}catch(e){ctx=null}};
   img.complete?load():img.addEventListener("load",load);
   const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
@@ -712,19 +732,30 @@ function planMap(){
     const top=Object.entries(votes).sort((a,b)=>b[1]-a[1])[0];
     return top&&top[1]>(2*W+1)**2*.3?ZONES.find(z=>z.id===top[0]):null};
   img.addEventListener("mousemove",e=>{img.style.cursor=zoneAt(e)?"pointer":"default"});
-  img.addEventListener("click",e=>{const z=zoneAt(e);if(z)tkOpen({abo:1,zone:z.id})});
+  img.addEventListener("click",e=>{const z=zoneAt(e);if(z)pick(z)});
+}
+function tkSetZone(id){
+  tkZone=ZONES.find(z=>z.id===id)||null;
+  [...$("#tkZones").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.z===id));
+  const lv={1:"Niveau 1",2:"Niveau 2",3:"Niveau 3"};
+  $("#tkB").disabled=!tkZone;
+  $("#tkB").innerHTML=tkZone?`<option value="">Meilleure place disponible</option>`+[1,2,3].map(n=>{const bs=[];tkZone.bl.forEach(([a,b])=>{for(let k=a;k<=b;k++)if((k/100|0)===n)bs.push(k)});return bs.length?`<optgroup label="${lv[n]}">${bs.map(k=>`<option>Bloc ${k}</option>`).join("")}</optgroup>`:""}).join(""):`<option>Choisissez d'abord une zone</option>`;
+  $("#tkMsg").textContent="";tkTot();
 }
 function tkOpen(ctx){
   tkCtx=ctx;$("#tkMsg").textContent="";
   if(ctx.abo){$("#tkT").textContent="Abonnement 2026-27";$("#tkSub").textContent="Sept matchs au Google Izy Park";}
   else{const m=M.find(x=>x[0]==ctx.match);$("#tkT").textContent=`Nini FC - ${m[3]}`;$("#tkSub").textContent=`Journée ${m[0]} · ${m[6]}`;}
-  if(ctx.zone)$("#tkZ").value=ctx.zone;
-  tkTot();$("#tk").showModal();
+  $("#tkZones").innerHTML=ZONES.map(z=>`<button type="button" data-z="${z.id}" aria-pressed="false" style="--zc:${z.c}"><i class="sw"></i><span>${esc(z.n)}</span><em>${(ctx.abo?z.abo:z.m)[0]} €</em></button>`).join("");
+  tkSetZone(ctx.zone||null);
+  $("#tk").showModal();
 }
-function tkTot(){if(!tkCtx)return;const z=ZONES.find(z=>z.id===$("#tkZ").value),k=$("#tkR").value==="r"?1:0,q=+$("#tkQ").value;
-  const u=(tkCtx.abo?z.abo:z.m)[k];$("#tkTot").textContent=`Total : ${u*q} € (${q} × ${u} €)`;}
-["tkZ","tkR","tkQ"].forEach(i=>$("#"+i).addEventListener("change",tkTot));
-$("#tkGo").addEventListener("click",()=>{$("#tkMsg").textContent="La vente en ligne ouvre bientôt. Les guichets du Google Izy Park sont ouverts les jours de match."});
+function tkTot(){if(!tkCtx)return;if(!tkZone){$("#tkTot").textContent="Choisissez une zone sur le plan ou dans la liste.";return}
+  const k=$("#tkR").value==="r"?1:0,q=+$("#tkQ").value,u=(tkCtx.abo?tkZone.abo:tkZone.m)[k];
+  $("#tkTot").textContent=`${tkZone.n}${$("#tkB").value?", "+$("#tkB").value:""} · Total : ${u*q} € (${q} × ${u} €)`;}
+$("#tkZones").addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(b)tkSetZone(b.dataset.z)});
+["tkB","tkR","tkQ"].forEach(i=>$("#"+i).addEventListener("change",tkTot));
+$("#tkGo").addEventListener("click",()=>{if(!tkZone){$("#tkMsg").textContent="Choisissez une zone pour continuer.";return}$("#tkMsg").textContent="La vente en ligne ouvre bientôt. Les guichets du Google Izy Park sont ouverts les jours de match."});
 $("#tkX").addEventListener("click",()=>$("#tk").close());
 document.addEventListener("click",e=>{
   const a=e.target.closest("[data-abo]");if(a)return tkOpen({abo:1,zone:a.dataset.abo});
