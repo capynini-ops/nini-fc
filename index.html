@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nini FC</title>
+<meta name="claude:search" content="Site officiel de Nini FC, club de football. On y consulte l'effectif avec les stats des joueurs, le calendrier des 14 journées, la boutique officielle avec panier et les communiqués du club. Look de site de club pro, rayures bleu marine et bleu roi, écusson NINI, photos de présentation du maillot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07163a;--navy:#0b1f4d;--deep:#050f2a;--royal:#2350d8;--sky:#6f95ff;--ink:#f2f5ff;--mute:#a9b6d9;--line:rgba(255,255,255,.12);--card:#0e2559}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0;font-weight:800}
+h2{font-size:clamp(32px,5vw,48px)}
+a{color:inherit}
+img{max-width:100%;height:auto;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(32px,5vw,64px)}
+.small{font-size:14px;color:var(--mute)}
+.motto{text-transform:uppercase;line-height:1.2}.motto b{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:clamp(26px,3.6vw,40px);letter-spacing:.2em;color:#fff}.motto span{display:block;font-weight:400;font-size:clamp(13px,1.6vw,17px);letter-spacing:.34em;color:#dbe3ff;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:rgba(5,15,42,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:clamp(17px,2.2vw,22px);letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;flex:none}
+.brand img{width:34px}
+.brand .bs{display:none}
+@media(max-width:420px){.brand{font-size:16px;letter-spacing:.14em;gap:10px}.brand img{width:30px}}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px;color:var(--mute);min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{color:#fff;background:var(--royal)}
+.cartbtn{flex:none;border:0;background:#fff;color:var(--navy);border-radius:10px;min-height:46px;padding:0 18px;font-weight:700}
+.burger{display:none;margin-left:auto;width:44px;height:44px;border:1px solid var(--line);background:transparent;border-radius:8px;align-items:center;justify-content:center;flex:none}
+.burger i,.burger i::before,.burger i::after{display:block;width:20px;height:2px;background:#fff;border-radius:2px}
+.burger i{position:relative}.burger i::before,.burger i::after{content:"";position:absolute;left:0}.burger i::before{top:-6px}.burger i::after{top:6px}
+.burger[aria-expanded=true] i{background:transparent}.burger[aria-expanded=true] i::before{top:0;transform:rotate(45deg)}.burger[aria-expanded=true] i::after{top:0;transform:rotate(-45deg)}
+@media(max-width:760px){header .wrap{flex-wrap:wrap;gap:0 12px;padding-block:8px}.burger{display:flex}nav{display:none;order:3;width:100%;flex-direction:column;margin:0;padding:8px 0 12px}nav.open{display:flex}nav a{width:100%;font-size:17px}}
+</style>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#accueil"><img src="crest-white.png" alt=""><span class="bl">Nini Football Club</span><span class="bs">Nini FC</span></a>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i></button>
+    <nav id="nav">
+      <a href="#accueil">Accueil</a>
+      <a href="#effectif">Effectif</a>
+      <a href="#calendrier">Calendrier</a>
+      <a href="#boutique">Boutique</a>
+      <a href="#infos">Infos</a>
+      <a href="#club">Le club</a>
+    </nav>
+  </div>
+</header>
+
+<main id="views">
+
+<!-- ACCUEIL -->
+<section data-view="accueil">
+<style>
+.hero{position:relative;min-height:min(78vh,640px);display:flex;align-items:flex-end;overflow:hidden;background:var(--deep)}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,15,42,0) 30%,rgba(5,15,42,.92) 88%)}
+.hero .wrap{position:relative;z-index:1;width:100%;padding-block:clamp(28px,5vw,56px)}
+.hero h1{font-size:clamp(40px,7vw,84px);max-width:16ch}
+.hero p{max-width:56ch;color:#dbe3ff;margin:12px 0 20px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:10px;background:#fff;color:var(--navy);font-weight:700;text-decoration:none;margin:0 8px 8px 0}
+.cta.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--royal);font-weight:600;font-size:14px}
+</style>
+<div class="hero">
+  <img src="kits3.jpg" alt="Jonathan David en maillot third, Nico Williams en maillot domicile et Marc Bartra en maillot extérieur" width="1400" height="933">
+  <div class="wrap">
+    <span class="pill">Maillots 2026-27</span>
+    <h1>Nouveaux maillots pour la saison !</h1>
+    <p>Domicile, extérieur et third : Jonathan David, Nico Williams et Marc Bartra présentent les trois maillots de la deuxième saison du club.</p>
+    <a class="cta" href="#actu-nouveaux-maillots-pour-la-saison">Lire l'article</a><a class="cta ghost" href="#boutique">Acheter le maillot</a>
+  </div>
+</div>
+
+<style>
+.mc{background:var(--navy);border-bottom:1px solid var(--line)}
+.mcg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.panel h3{font-size:26px;margin-bottom:14px}
+.match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:12px;row-gap:6px;text-align:center}
+.match .t{align-self:start}
+.match .t{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(20px,3vw,28px)}
+.match .sc{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:clamp(40px,7vw,64px);background:var(--deep);border-radius:12px;padding:4px 18px}
+.jer{width:64px;height:64px;margin:0 auto}
+.cd{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;justify-content:center}
+.cd div{background:var(--deep);border-radius:10px;padding:8px 12px;text-align:center;min-width:64px}
+.cd b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 6px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right}
+tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
+@media(max-width:860px){.mcg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="mc band"><div class="wrap">
+  <div class="mcg">
+    <div style="display:grid;gap:20px">
+      <div class="panel">
+        <div class="small" id="nmLabel"></div>
+        <h3 id="nmTitle">Match en cours</h3>
+        <div class="match" id="nm"></div>
+      </div>
+      <div class="panel" id="nxP">
+        <div class="small" id="nxLabel"></div>
+        <h3>Prochain match</h3>
+        <div class="match" id="nx"></div>
+        <div class="cd" id="cd"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Classement</h3>
+      <table><thead><tr><th>#</th><th>Club</th><th class="n">J</th><th class="n">Pts</th></tr></thead><tbody id="std"></tbody></table>
+      <a class="small" href="#calendrier" style="display:inline-block;margin-top:12px">Voir le calendrier complet</a>
+    </div>
+  </div>
+</div></div>
+
+<style>
+.top4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:20px}
+.nc{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none}
+.nc img{aspect-ratio:4/3;width:100%;height:auto;object-fit:cover;object-position:50% 20%}
+.nc div{padding:14px 16px 18px}
+.nc h3{font-size:24px;margin-top:8px}
+.nc .small{display:block;margin-top:6px}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+</style>
+<div class="band"><div class="wrap">
+  <div class="hd"><h2>À la une</h2><a class="small" href="#infos">Toutes les actualités</a></div>
+  <div class="top4">
+        <a class="nc" href="#actu-jonathan-david-et-german-valera-rejoignent-le-club"><img src="david.jpg" alt="" loading="lazy"><div><span class="pill">Mercato</span><h3>Jonathan David et Germán Valera rejoignent le club</h3><span class="small">11 décembre</span></div></a>
+    <a class="nc" href="#actu-nico-williams-arrive-avec-six-autres-recrues"><img src="nico.jpg" alt="" loading="lazy"><div><span class="pill">Mercato</span><h3>Nico Williams arrive avec six autres recrues</h3><span class="small">11 décembre</span></div></a>
+    <a class="nc" href="#actu-la-collection-de-noel-est-arrivee"><img src="noel-famille.jpg" alt="" loading="lazy"><div><span class="pill">Boutique</span><h3>La collection de Noël est arrivée</h3><span class="small">Pull, bonnet, écharpe et décorations</span></div></a>
+    <a class="nc" href="#boutique"><img src="away-front.jpg" alt="" loading="lazy"><div><span class="pill">Boutique</span><h3>Les maillots extérieur et third sont en vente</h3><span class="small">89 €, flocage au choix</span></div></a>
+  </div>
+</div></div>
+
+<style>
+.shopband{background:linear-gradient(90deg,var(--royal),#173fb8)}
+.sb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.sb img{border-radius:16px;aspect-ratio:4/3;width:100%;height:auto;object-fit:cover;object-position:50% 30%}
+.sb h2{margin:8px 0 10px}
+.sb p{color:#e6ecff;margin:0 0 18px;max-width:48ch}
+@media(max-width:760px){.sb{grid-template-columns:minmax(0,1fr)}}
+.partners{display:flex;gap:clamp(24px,6vw,72px);justify-content:center;align-items:center;flex-wrap:wrap;padding-block:28px}
+.partners span{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:28px;color:#c9d3ee}
+.partners small{display:block;font-size:13px;color:var(--mute);font-family:Barlow,sans-serif;font-weight:500;text-align:center}
+</style>
+<div class="shopband band"><div class="wrap">
+  <div class="sb">
+    <img src="kit-front.jpg" alt="Maillot domicile Nini FC 2026-27" width="560" height="725">
+    <div>
+      <span class="pill" style="background:#fff;color:var(--navy)">Boutique officielle</span>
+      <h2>Le maillot domicile 2026-27</h2>
+      <p>Rayures bleu marine et bleu roi, col polo blanc, écusson NINI. Disponible avec le flocage de votre joueur.</p>
+      <a class="cta" href="#boutique">Commander, 89 €</a>
+    </div>
+  </div>
+</div></div>
+<div class="band" style="background:var(--deep);text-align:center"><img src="crest-white.png" alt="" style="width:64px;margin:0 auto 16px"><div class="motto"><b>Nini Football Club</b><span>Notre identité. Notre force.</span></div></div>
+<div class="wrap partners">
+  <div><small>Équipementier</small><span>adidas Originals</span></div>
+  <div><small>Partenaire maillot</small><span>Shueisha</span></div>
+</div>
+</section>
+
+<!-- EFFECTIF -->
+<section data-view="effectif" hidden>
+<style>
+.grp{margin-top:32px}.gh{font-size:clamp(26px,3.6vw,34px);margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--royal)}
+.chips button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:600}
+.chips button[aria-pressed=true]{background:#fff;color:var(--navy);border-color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pc .top{position:relative;background:repeating-linear-gradient(90deg,var(--navy) 0 22px,#16379a 22px 44px);padding:16px 16px 0;aspect-ratio:4/5;display:flex;justify-content:center;align-items:flex-end}
+.pc .top:has(.ph){background:#f4f5f8}
+.pc .top svg{width:62%;height:auto}
+.pc .top .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%}
+.pc .num,.pc .badge{z-index:1}
+.pc .num{position:absolute;left:12px;top:12px;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:34px;line-height:1;background:var(--navy);color:#fff;border-radius:10px;padding:6px 10px;min-width:48px;text-align:center}
+.pc .badge{position:absolute;right:12px;top:12px;background:#fff;color:var(--navy);font-weight:700;font-size:13px;border-radius:6px;padding:2px 8px}
+.pc .bd{padding:14px 16px 16px}
+.pc h3{font-size:26px}
+.pc .meta{color:var(--mute);font-size:14px;margin:2px 0 12px}
+.st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;text-align:center}
+.st div{background:var(--deep);border-radius:8px;padding:6px 2px}
+.st b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:22px;line-height:1.1}
+.st span{font-size:13px;color:var(--mute)}
+.bar{height:6px;background:var(--deep);border-radius:9px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sky)}
+.pr{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:8px}
+</style>
+<figure class="teamph" style="margin:0">
+  <img src="equipe.jpg" alt="Photo officielle de l'effectif de Nini FC 2026-27 au Google Izy Park" width="1672" height="941">
+  <figcaption><div class="wrap"><h2>Effectif 2026-27</h2></div></figcaption>
+</figure>
+<style>
+.teamph{position:relative;background:var(--deep)}
+.teamph img{width:100%;height:auto;max-height:720px;object-fit:cover;object-position:50% 40%}
+.teamph figcaption{position:absolute;left:0;right:0;bottom:0;padding:70px 0 20px;background:linear-gradient(transparent,rgba(7,22,58,.95))}
+</style>
+<div class="band" style="padding-top:8px"><div class="wrap">
+  <div id="squad"></div>
+</div></div>
+</section>
+
+<!-- CALENDRIER -->
+<section data-view="calendrier" hidden>
+<style>
+.cal{display:grid;gap:10px;margin-top:22px}
+.fx{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.fx .j{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:30px;line-height:1}
+.fx .j span{display:block;font-size:13px;font-family:Barlow,sans-serif;font-weight:500;color:var(--mute)}
+.fx .opp{display:flex;align-items:center;gap:12px}
+.fx .opp svg{width:40px;height:40px;flex:none}
+.fx .opp b{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;display:block;line-height:1.1}
+.fx .r{text-align:right;font-size:14px;color:var(--mute)}
+.fx .r b{display:block;color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:20px}
+.fx.home{border-left:6px solid var(--royal)}
+.fx.now{background:var(--royal)}
+.fx.now .r,.fx.now .j span{color:#e6ecff}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--royal);vertical-align:-2px;margin-right:6px}
+@media(max-width:520px){.fx{grid-template-columns:54px minmax(0,1fr);}.fx .r{grid-column:1/-1;text-align:left;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.fx .r b{display:inline}}
+</style>
+<div class="band"><div class="wrap">
+  <h2>Calendrier de la saison</h2>
+  <div class="legend"><span><i></i>Match à domicile</span><span>14 journées, chaque adversaire affronté à domicile et à l'extérieur.</span></div>
+  <div class="cal" id="cal"></div>
+</div></div>
+</section>
+
+<!-- BOUTIQUE -->
+<section data-view="boutique" hidden>
+<style>
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:22px}
+.pd{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pd .im{background:#e9eefc;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:18px}
+.pd .im svg{width:100%;height:100%}
+.pd .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pd h3{font-size:24px}
+.pd .px{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:28px}
+.pd select{font:16px Barlow,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--deep);color:#fff;padding:0 10px}
+.add{margin-top:auto;min-height:46px;border:0;border-radius:10px;background:#fff;color:var(--navy);font-weight:700}
+.note{background:var(--navy);border-radius:12px;padding:12px 16px;margin-top:14px;font-size:15px;color:#dbe3ff}
+</style>
+<div class="band"><div class="wrap">
+  <div class="hd"><h2>Boutique officielle</h2><button class="cartbtn" id="cartBtn" type="button">Panier <span id="cartN">0</span></button></div>
+  <div class="note">Livraison offerte dès 60 € d'achat. Flocage officiel réalisé sous 48 h.</div>
+  <div class="shop" id="shop"></div>
+</div></div>
+</section>
+
+<!-- INFOS -->
+<section data-view="infos" hidden>
+<style>
+.ph0{aspect-ratio:4/3;background:repeating-linear-gradient(90deg,var(--navy) 0 26px,#16379a 26px 52px);display:flex;align-items:center;justify-content:center}
+.ph0 img{width:30%;aspect-ratio:auto}
+.nc p{margin:8px 0 0;color:#dbe3ff;font-size:15px}
+</style>
+<div class="band"><div class="wrap">
+  <h2>Actualités</h2>
+  <p class="small">Toute l'actualité de Nini FC.</p>
+  <div class="top4" id="news"></div>
+</div></div>
+</section>
+
+<section data-view="article" hidden>
+<style>
+.art{max-width:820px;margin:0 auto}
+.art .back{display:inline-flex;align-items:center;min-height:44px;color:var(--mute);text-decoration:none;font-weight:600}
+.art h1{font-size:clamp(36px,6vw,60px);margin:12px 0 8px}
+.art .cover{border-radius:18px;margin:22px 0;width:100%}
+.art p{font-size:18px;line-height:1.65;color:#e6ecff;margin:0 0 16px}
+.art .more{margin-top:40px;border-top:1px solid var(--line);padding-top:24px}
+.art .more .top4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+</style>
+<div class="band"><div class="wrap"><article class="art" id="art"></article></div></div>
+</section>
+
+<!-- CLUB -->
+<section data-view="club" hidden>
+<style>
+.club{max-width:820px}
+.coach{position:relative;border-radius:18px;overflow:hidden;background:var(--navy)}
+.coach figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 16px;background:linear-gradient(transparent,rgba(5,15,42,.92))}
+.coach figcaption b{font-family:"Barlow Condensed",sans-serif;font-size:32px;display:block;line-height:1}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.facts div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.facts span{display:block;font-size:13px;color:var(--mute)}
+.facts b{font-size:18px}
+.crestbig{width:96px;margin-bottom:14px}
+blockquote{margin:0;border-left:4px solid var(--sky);padding:4px 0 4px 16px;font-size:18px;color:#e6ecff}
+@media(max-width:760px){.club{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="band"><div class="wrap">
+  <div class="club" style="text-align:center;margin:0 auto">
+    <img class="crestbig" src="crest-white.png" alt="Écusson Nini FC" style="width:clamp(120px,18vw,180px);margin:0 auto 24px">
+    <div class="motto"><b>Nini Football Club</b><span>Notre identité. Notre force.</span></div>
+  </div>
+</div></div>
+<style>
+.stade{position:relative;overflow:hidden}
+.stade img{width:100%;height:auto;max-height:640px;object-fit:cover}
+.stade div{position:absolute;left:0;right:0;bottom:0;padding:60px max(16px,4vw) 24px;background:linear-gradient(transparent,rgba(5,15,42,.9))}
+.stade h2{font-size:clamp(30px,5vw,52px)}
+.stade p{margin:6px 0 0;color:#dbe3ff;max-width:60ch}
+</style>
+<figure class="stade" style="margin:0">
+  <img src="stade.jpg" alt="Le Google Izy Park illuminé en bleu, les supporters de Nini FC devant les portes" width="1600" height="900" loading="lazy">
+  <div><h2>Google Izy Park</h2><p>Le stade du club. Façade illuminée en bleu les soirs de match, six portes d'accès et une tribune unique qui fait le tour de la pelouse.</p></div>
+</figure>
+</section>
+
+</main>
+
+<style>
+footer{background:var(--deep);border-top:1px solid var(--line);padding-block:32px}
+footer .wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+footer img{width:44px}
+footer p{margin:0;font-size:14px;color:var(--mute);max-width:70ch}
+dialog{background:var(--navy);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(440px,92vw);padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{font-size:28px;margin-bottom:10px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.li button{border:0;background:transparent;color:var(--mute);min-height:32px}
+.dlgb{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.dlgb button{min-height:46px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:700}
+.dlgb button.p{background:#fff;color:var(--navy);border-color:#fff}
+#msg{margin:12px 0 0;color:#dbe3ff}
+</style>
+<footer>
+  <div class="wrap">
+    <img src="crest-white.png" alt="">
+    <div class="motto" style="text-align:left"><b style="font-size:24px">Nini Football Club</b><span style="font-size:13px">Notre identité. Notre force.</span></div>
+    <p style="margin-left:auto">© 2026 Nini FC. Tous droits réservés.</p>
+  </div>
+</footer>
+
+<dialog id="dlg">
+  <h3>Votre panier</h3>
+  <div id="lines"></div>
+  <p id="tot" style="font-weight:700;margin:12px 0 0"></p>
+  <p id="msg"></p>
+  <div class="dlgb"><button class="p" id="pay" type="button">Commander</button><button id="clr" type="button">Vider</button><button id="cls" type="button">Fermer</button></div>
+</dialog>
+
+<script>
+{
+const P=[
+{n:1,name:"Stole Dimitrievski",sh:"Dimitrievski",pos:"G",club:"Valence",q:17,pay:19,pl:10,av:6.15,g:0,img:"dimitrievski.jpg"},
+{n:13,name:"Manu González",sh:"González",pos:"G",club:"Betis",q:3,pay:3,pl:null,av:null,g:0,note:"Gardien remplaçant",img:"gonzalez.jpg"},
+{n:2,name:"Roy Revivo",sh:"Revivo",pos:"D",club:"Elche",q:8,pay:10,pl:10,av:5.40,g:1,img:"revivo.jpg"},
+{n:3,name:"Adrià Pedrosa",sh:"Pedrosa",pos:"D",club:"Rayo Vallecano",q:10,pay:12,pl:10,av:5.15,g:1,img:"pedrosa.jpg"},
+{n:4,name:"César Tárrega",sh:"Tárrega",pos:"D",club:"Valence",q:9,pay:11,pl:7,av:5.64,g:0,img:"tarrega.jpg"},
+{n:5,name:"Kike Salas",sh:"Salas",pos:"D",club:"Séville",q:12,pay:14,pl:9,av:5.33,g:2,img:"salas.jpg"},
+{n:12,name:"Carlos Romero",sh:"C. Romero",pos:"D",club:"Villarreal",q:11,pay:18,pl:7,av:5.43,g:2,img:"cromero.jpg"},
+{n:15,name:"Marc Bartra",sh:"Bartra",pos:"D",club:"Betis",q:18,pay:28,pl:7,av:5.36,g:2,img:"bartra.jpg"},
+{n:10,name:"Alex Berenguer",sh:"Berenguer",pos:"M",club:"Athletic",q:15,pay:30,pl:10,av:6.10,g:5,img:"berenguer.jpg"},
+{n:7,name:"Jorge de Frutos",sh:"De Frutos",pos:"M",club:"Rayo Vallecano",q:19,pay:38,pl:9,av:5.89,g:4,img:"defrutos.jpg"},
+{n:8,name:"Germán Valera",sh:"Valera",pos:"M",club:"Elche",q:14,pay:60,pl:10,av:5.50,g:2,img:"valera.jpg"},
+{n:6,name:"Pepelu",sh:"Pepelu",pos:"M",club:"Valence",q:12,pay:17,pl:10,av:5.70,g:2,img:"pepelu.jpg"},
+{n:17,name:"Tajon Buchanan",sh:"Buchanan",pos:"M",club:"Villarreal",q:16,pay:24,pl:8,av:5.94,g:2,img:"buchanan.jpg"},
+{n:16,name:"Moi Gómez",sh:"Gómez",pos:"M",club:"Osasuna",q:10,pay:0,pl:7,av:5.57,g:0,img:"gomez.jpg"},
+{n:14,name:"Dani Requena",sh:"Requena",pos:"M",club:"Levante",q:9,pay:11,pl:10,av:5.15,g:2,img:"requena.jpg"},
+{n:9,name:"Nico Williams",sh:"Williams Jr",pos:"A",club:"Athletic",q:17,pay:34,pl:9,av:6.11,g:2,star:1,img:"nico-studio.jpg"},
+{n:11,name:"Abde Ezzalzouli",sh:"Abde",pos:"A",club:"Betis",q:18,pay:26,pl:10,av:5.90,g:5,img:"abde.jpg"},
+{n:18,name:"Adrián Niño",sh:"Niño",pos:"A",club:"Málaga",q:17,pay:23,pl:10,av:5.25,g:6,img:"nino.jpg"},
+{n:20,name:"Jonathan David",sh:"David",pos:"A",club:"Atlético",q:16,pay:80,pl:8,av:5.75,g:3,img:"david-studio.jpg"}
+];
+const POS={G:"Gardiens",D:"Défenseurs",M:"Milieux",A:"Attaquants"};
+const T={
+"Nini FC":["#0b1f4d","#2350d8"],"Olympique Barcelone":["#ffffff","#3fae4a"],"Valimches CF":["#ffffff","#d7263d"],
+"Savidan FC":["#ffffff","#e0342b"],"Nasser Team":["#3557c9","#3fae4a"],"Kakao FC":["#2f6fe0","#1d3d8f"],
+"Atlético Jaireone":["#e0342b","#ffffff"],"FC Catalonia":["#2b45c2","#3fae4a"]};
+const M=[
+[1,"2026-12-11","2026-12-14","Olympique Barcelone",0,16,"Ven. 11 au lun. 14 déc."],
+[2,"2026-12-19","2026-12-21","Valimches CF",1,17,"Sam. 19 déc., 14 h"],
+[3,"2027-01-02","2027-01-04","Savidan FC",0,18,"Sam. 2 janv., 14 h"],
+[4,"2027-01-10","2027-01-10","Nasser Team",1,19,"Dim. 10 janv., 17 h"],
+[5,"2027-01-17","2027-01-17","Kakao FC",0,20,"Dim. 17 janv., 17 h"],
+[6,"2027-01-24","2027-01-24","Atlético Jaireone",0,21,"Dim. 24 janv., 17 h"],
+[7,"2027-01-31","2027-01-31","FC Catalonia",1,22,"Dim. 31 janv., 17 h"],
+[8,"2027-02-07","2027-02-07","Olympique Barcelone",1,23,"Dim. 7 févr., 17 h"],
+[9,"2027-02-14","2027-02-14","Valimches CF",0,24,"Dim. 14 févr., 17 h"],
+[10,"2027-02-21","2027-02-21","Savidan FC",1,25,"Dim. 21 févr., 17 h"],
+[11,"2027-02-28","2027-02-28","Nasser Team",0,26,"Dim. 28 févr., 17 h"],
+[12,"2027-03-07","2027-03-07","Kakao FC",1,27,"Dim. 7 mars, 17 h"],
+[13,"2027-03-14","2027-03-14","Atlético Jaireone",1,28,"Dim. 14 mars, 17 h"],
+[14,"2027-03-21","2027-03-21","FC Catalonia",0,29,"Dim. 21 mars, 17 h"]
+];
+const KICK={2:"14:00",3:"14:00"};
+const SHOP=[
+{id:"dom",t:"Maillot domicile 2026-27",p:89,k:"home",fl:1,img:"kit-front.jpg"},
+{id:"ext",t:"Maillot extérieur 2026-27",p:89,k:"away",fl:1,img:"away-front.jpg"},
+{id:"thd",t:"Maillot third 2026-27",p:89,k:"away",fl:1,img:"third-front.jpg"},
+{id:"gk",t:"Maillot gardien 2026-27",p:79,k:"gk",fl:1,img:"gk-front.jpg"},
+{id:"pull",t:"Pull de Noël Nini FC",p:69,k:"scarf",img:"pull.jpg",bg:"#e4e4e4",fit:"contain",tag:"Noël"},
+{id:"ech",t:"Écharpe « Notre identité. Notre force. »",p:25,k:"scarf",img:"echarpe.jpg",bg:"#dedcde",tag:"Noël"},
+{id:"bon",t:"Bonnet à pompon",p:29,k:"cap",img:"bonnet.jpg",bg:"#bcb7b5",tag:"Noël"},
+{id:"avt",t:"Calendrier de l'Avent",p:25,k:"cap",img:"avent.jpg",bg:"#dedde4",fit:"contain",tag:"Noël"},
+{id:"bou",t:"Lot de 4 boules de Noël",p:19,k:"cap",img:"boules.jpg",bg:"#f0f0f5",fit:"contain",tag:"Noël"},
+
+];
+const NEWS=[
+["11","déc.","Boutique","La collection de Noël est arrivée","Pour les fêtes, la boutique accueille trois articles en tricot bleu marine et blanc. Le pull de Noël porte l'écusson NINI brodé au centre, entouré de flocons et de frises jacquard. Le bonnet à pompon reprend les mêmes motifs, avec l'écusson sur le revers. L'écharpe affiche l'écusson d'un côté et la devise du club, « Notre identité. Notre force. », de l'autre. Un calendrier de l'Avent et un lot de quatre boules de Noël aux couleurs du club complètent la collection, disponible dès maintenant en boutique.",["noel-famille.jpg"]],
+["11","déc.","Maillots","Nouveaux maillots pour la saison !","Nini FC présente ses maillots 2026-27, conçus avec adidas Originals. Le domicile reprend les rayures verticales bleu marine et bleu roi du club, avec un col polo blanc. L'extérieur est blanc, parsemé d'éclats triangulaires bleu marine sur les épaules et le bas du maillot. Le third passe au violet profond, à fines rayures blanches. Shueisha reste le partenaire maillot. Jonathan David, Nico Williams et Marc Bartra ont posé pour la présentation. Les trois maillots sont disponibles en boutique, avec flocage au choix.",["kits3.jpg"]],
+["11","déc.","Mercato","Moi Gómez renforce le milieu de terrain","Le milieu offensif espagnol, passé par Villarreal et Osasuna, rejoint Nini FC. Il apporte de la profondeur au milieu, qui compte désormais sept joueurs. L'effectif passe à 19 joueurs avant la réception de Valimches CF.",["gomez-article.jpg"]],
+["11","déc.","Mercato","Jonathan David et Germán Valera rejoignent le club","L'attaquant canadien et le milieu espagnol complètent l'effectif. Le groupe compte désormais 18 joueurs : 2 gardiens, 6 défenseurs, 6 milieux et 4 attaquants.",["david.jpg"]],
+["11","déc.","Mercato","Nico Williams arrive avec six autres recrues","Le champion d'Europe 2024 rejoint l'attaque. Jorge de Frutos, Marc Bartra, Tajon Buchanan, Stole Dimitrievski, Carlos Romero et Pepelu signent en même temps.",["nico.jpg"]],
+["10","déc.","Mercato","Neuf premières signatures","Alex Berenguer, Abde Ezzalzouli, Adrián Niño, Kike Salas, Adrià Pedrosa, Dani Requena, César Tárrega, Roy Revivo et Manu González signent les premiers contrats de la saison.",["berenguer-article.jpg"]],
+["10","déc.","Club","Jorge de Frutos nommé capitaine","Auteur de 4 buts sur ses 10 derniers matchs, le milieu offensif porte le brassard cette saison. Il portera le numéro 7.",["defrutos-article.jpg"]]
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=x=>x.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+
+function shirtBack(num,name,c1,c2,gk){
+  const a=gk?"#1b1b1b":c1,b=gk?"#3a3a3a":c2;
+  return `<svg viewBox="0 0 120 126" aria-hidden="true"><defs><pattern id="p${num}${gk?'g':''}" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="${a}"/><rect x="8" width="8" height="16" fill="${b}"/></pattern></defs><path d="M36 10 L48 6 Q60 12 72 6 L84 10 L112 28 L102 52 L90 46 L90 122 Q60 128 30 122 L30 46 L18 52 L8 28 Z" fill="url(#p${num}${gk?'g':''})" stroke="rgba(0,0,0,.25)"/><path d="M48 6 Q60 14 72 6 L72 10 Q60 18 48 10Z" fill="#fff"/><text x="60" y="40" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="13" fill="#fff">${esc(name.toUpperCase())}</text><text x="60" y="96" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="52" fill="#fff">${num}</text></svg>`;
+}
+function mini(team){const[c1,c2]=T[team]||["#888","#444"];const id="m"+team.replace(/\W/g,"");
+  return `<svg class="jer" viewBox="0 0 60 60" aria-hidden="true"><defs><pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="${c1}"/><rect x="5" width="5" height="10" fill="${c2}"/></pattern></defs><path d="M18 6 L24 4 Q30 8 36 4 L42 6 L56 15 L51 26 L45 23 L45 56 Q30 59 15 56 L15 23 L9 26 L4 15 Z" fill="url(#${id})" stroke="rgba(0,0,0,.3)"/></svg>`}
+
+/* Accueil */
+function home(){
+  const today=new Date();today.setHours(0,0,0,0);
+  const vs=(m,score)=>{const ht=m[4]?"Nini FC":m[3], at=m[4]?m[3]:"Nini FC";
+    return `${mini(ht)}<div class="sc">${score}</div>${mini(at)}<div class="t">${esc(ht)}</div><div></div><div class="t">${esc(at)}</div>`};
+  const cur=M.find(m=>pd(m[1])<=today&&pd(m[2])>=today);
+  const nxt=M.find(m=>pd(m[1])>today);
+  const curP=$("#nm").closest(".panel");
+  if(cur){$("#nmLabel").textContent=`Journée ${cur[0]} · ${cur[6]}`;$("#nm").innerHTML=vs(cur,"0-0");}
+  else curP.hidden=true;
+  if(nxt){
+    const venue=nxt[4]?"Google Izy Park":"À l'extérieur";
+    $("#nxLabel").textContent=`Journée ${nxt[0]} · ${nxt[6]} · ${venue}`;
+    $("#nx").innerHTML=vs(nxt,"VS");
+    const [h,mi]=(KICK[nxt[0]]||"17:00").split(":").map(Number);
+    const tgt=pd(nxt[1]);tgt.setHours(h,mi);
+    const tick=()=>{let s=Math.max(0,(tgt-new Date())/1000|0);const d=s/86400|0;s%=86400;const hh=s/3600|0;s%=3600;const mm=s/60|0;
+      $("#cd").innerHTML=`<div><b>${d}</b>jours</div><div><b>${hh}</b>heures</div><div><b>${mm}</b>min</div>`};
+    tick();setInterval(tick,30000);
+  } else $("#nxP").hidden=true;
+  const teams=Object.keys(T).sort((a,b)=>a==="Nini FC"?-1:b==="Nini FC"?1:a.localeCompare(b,"fr"));
+  $("#std").innerHTML=teams.map((t,i)=>`<tr class="${t==="Nini FC"?"me":""}"><td>${i+1}</td><td>${esc(t)}</td><td class="n">0</td><td class="n">0</td></tr>`).join("");
+}
+
+/* Effectif */
+function squad(){
+  const card=p=>`<article class="pc">
+    <div class="top"><span class="num">${p.n}</span>${p.img?`<img class="ph" src="${p.img}" alt="${esc(p.name)}">`:shirtBack(p.n,p.sh,"#0b1f4d","#2350d8",p.pos==="G")}</div>
+    <div class="bd"><h3>${esc(p.name)}</h3></div></article>`;
+  $("#squad").innerHTML=Object.entries(POS).map(([k,l])=>`<section class="grp"><h3 class="gh">${l}</h3><div class="grid">${P.filter(p=>p.pos===k).sort((a,b)=>a.n-b.n).map(card).join("")}</div></section>`).join("")
+   +`<section class="grp"><h3 class="gh">Entraîneur</h3><div class="grid"><article class="pc"><div class="top"><img class="ph" src="coach.jpg" alt="Axel Nini"></div><div class="bd"><h3>Axel Nini</h3></div></article></div></section>`;
+}
+
+/* Calendrier */
+function cal(){
+  const today=new Date();today.setHours(0,0,0,0);
+  $("#cal").innerHTML=M.map(m=>{const live=pd(m[1])<=today&&pd(m[2])>=today;
+    return `<div class="fx ${m[4]?"home":""} ${live?"now":""}"><div class="j">J${m[0]}<span>${m[4]?"Domicile":"Extérieur"}</span></div>
+    <div class="opp">${mini(m[3])}<div><b>${esc(m[3])}</b><span class="small" style="${live?"color:#e6ecff":""}">${m[4]?"Google Izy Park":"À l'extérieur"}</span></div></div>
+    <div class="r"><b>${live?"En cours · 0-0":esc(m[6].split(",")[0])}</b>${live?esc(m[6]):(m[6].split(",")[1]||"").trim()}</div></div>`}).join("");
+}
+
+/* Boutique */
+function art(k){
+  const st=(c1,c2,id)=>`<defs><pattern id="${id}" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="${c1}"/><rect x="10" width="10" height="20" fill="${c2}"/></pattern></defs>`;
+  const body="M60 20 L80 14 Q100 28 120 14 L140 20 L186 46 L170 84 L150 75 L150 196 Q100 204 50 196 L50 75 L30 84 L14 46 Z";
+  if(k==="home")return `<svg viewBox="0 0 200 210">${st("#0b1f4d","#2350d8","sh")}<path d="${body}" fill="url(#sh)"/><path d="M80 14 Q100 30 120 14 L124 18 Q100 40 76 18Z" fill="#fff"/><image href="crest-white.png" x="118" y="52" width="22" height="26"/></svg>`;
+  if(k==="away")return `<svg viewBox="0 0 200 210"><path d="${body}" fill="#fff" stroke="#c9d3ee"/><path d="M50 110 L150 110 L150 124 L50 124Z" fill="#2350d8"/><path d="M80 14 Q100 30 120 14 L124 18 Q100 40 76 18Z" fill="#0b1f4d"/><image href="crest-navy.png" x="118" y="52" width="22" height="26"/></svg>`;
+  if(k==="gk")return `<svg viewBox="0 0 200 210">${st("#161616","#2c2c2c","gk")}<path d="${body}" fill="url(#gk)"/><path d="M80 14 Q100 30 120 14 L124 18 Q100 40 76 18Z" fill="#6f95ff"/><image href="crest-white.png" x="118" y="52" width="22" height="26"/></svg>`;
+  if(k==="scarf")return `<svg viewBox="0 0 200 210"><g transform="rotate(-18 100 105)"><rect x="20" y="78" width="160" height="54" rx="6" fill="#0b1f4d"/><rect x="20" y="78" width="16" height="54" fill="#2350d8"/><rect x="164" y="78" width="16" height="54" fill="#2350d8"/><text x="100" y="114" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="26" fill="#fff">NINI FC</text><path d="M24 132 v14 M32 132 v14 M168 132 v14 M176 132 v14" stroke="#2350d8" stroke-width="4"/></g></svg>`;
+  if(k==="cap")return `<svg viewBox="0 0 200 210"><path d="M40 130 Q40 60 100 56 Q160 60 160 130Z" fill="#0b1f4d"/><path d="M30 130 Q100 112 186 138 Q150 150 30 140Z" fill="#2350d8"/><image href="crest-white.png" x="86" y="78" width="28" height="33"/></svg>`;
+  return `<svg viewBox="0 0 200 210"><rect x="50" y="56" width="90" height="104" rx="10" fill="#fff" stroke="#c9d3ee"/><path d="M140 80 Q172 80 172 108 Q172 136 140 136" fill="none" stroke="#c9d3ee" stroke-width="12"/><rect x="50" y="70" width="90" height="12" fill="#2350d8"/><image href="crest-navy.png" x="80" y="94" width="30" height="36"/></svg>`;
+}
+function shop(){
+  const opts=`<option value="">Sans flocage</option>`+P.map(p=>`<option value="${p.n}">${p.n} · ${esc(p.sh)} (+15 €)</option>`).join("");
+  $("#shop").innerHTML=SHOP.map(s=>`<article class="pd"><div class="im"${s.img?` style="padding:0;position:relative;background:${s.bg||"#0b1f4d"}"`:""}>${s.tag?`<span class="pill" style="position:absolute;left:12px;top:12px">${s.tag}</span>`:""}${s.img?`<img src="${s.img}" alt="${esc(s.t)}" style="width:100%;height:100%;object-fit:${s.fit||"cover"}">`:art(s.k)}</div><div class="bd"><h3>${esc(s.t)}</h3><div class="px">${s.p} €</div>
+  ${s.fl?`<label class="small" for="fl-${s.id}">Flocage</label><select id="fl-${s.id}">${opts}</select>`:""}
+  <button class="add" type="button" data-id="${s.id}">Ajouter au panier</button></div></article>`).join("");
+}
+let cart=[];try{cart=JSON.parse(localStorage.getItem("nini-cart")||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem("nini-cart",JSON.stringify(cart))}catch(e){}$("#cartN").textContent=cart.length};
+$("#shop").addEventListener("click",e=>{const b=e.target.closest(".add");if(!b)return;const s=SHOP.find(x=>x.id===b.dataset.id);
+  const sel=document.getElementById("fl-"+s.id);const f=sel&&sel.value?P.find(p=>String(p.n)===sel.value):null;
+  cart.push({t:s.t+(f?` · ${f.n} ${f.sh}`:""),p:s.p+(f?15:0)});save();b.textContent="Ajouté";setTimeout(()=>b.textContent="Ajouter au panier",1200)});
+function openCart(){
+  $("#lines").innerHTML=cart.length?cart.map((c,i)=>`<div class="li"><span>${esc(c.t)}</span><span>${c.p} € <button type="button" data-i="${i}" aria-label="Retirer">✕</button></span></div>`).join(""):'<p class="small">Le panier est vide.</p>';
+  $("#tot").textContent=cart.length?`Total : ${cart.reduce((a,c)=>a+c.p,0)} €`:"";$("#msg").textContent="";
+  const d=$("#dlg");if(!d.open)d.showModal();
+}
+$("#cartBtn").addEventListener("click",openCart);
+$("#lines").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cart.splice(+b.dataset.i,1);save();openCart()});
+$("#pay").addEventListener("click",()=>{$("#msg").textContent=cart.length?"Le paiement en ligne ouvre bientôt. Votre panier est conservé sur cet appareil.":"Ajoutez d'abord un article."});
+$("#clr").addEventListener("click",()=>{cart=[];save();openCart()});
+$("#cls").addEventListener("click",()=>$("#dlg").close());
+
+/* Infos */
+const slug=t=>"actu-"+t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
+const NW=NEWS.map(n=>({d:n[0],m:n[1],tag:n[2],t:n[3],body:n[4],imgs:n[5]||[],id:slug(n[3])}));
+const thumb=n=>n.imgs[0]?`<img src="${n.imgs[0]}" alt="" loading="lazy">`:`<div class="ph0"><img src="crest-white.png" alt=""></div>`;
+const card=n=>`<a class="nc" href="#${n.id}">${thumb(n)}<div><span class="pill">${esc(n.tag)}</span><h3>${esc(n.t)}</h3><span class="small">${n.d} ${n.m} 2026</span></div></a>`;
+$("#news").innerHTML=NW.map(card).join("");
+function article(id){
+  const i=NW.findIndex(n=>n.id===id);const n=NW[i]||NW[0];
+  const raw=n.body.split(/(?<=[.!?])\s+/);const paras=[];
+  for(const s of raw){const last=paras[paras.length-1];if(last&&(last.split("«").length>last.split("»").length||s.startsWith("»")))paras[paras.length-1]=last+" "+s;else paras.push(s)}
+  const chunks=[];for(let k=0;k<paras.length;k+=2)chunks.push(paras.slice(k,k+2).join(" "));
+  const others=NW.filter(x=>x!==n).slice(0,3);
+  $("#art").innerHTML=`<a class="back" href="#infos">← Toutes les actualités</a>
+  <div><span class="pill">${esc(n.tag)}</span> <span class="small">${n.d} ${n.m} 2026</span></div>
+  <h1>${esc(n.t)}</h1>
+  ${n.imgs[0]?`<img class="cover" src="${n.imgs[0]}" alt="">`:""}
+  ${chunks.map(c=>`<p>${esc(c.trim())}</p>`).join("")}
+  ${n.imgs.slice(1).map(s=>`<img class="cover" src="${s}" alt="" loading="lazy">`).join("")}
+  <div class="more"><div class="hd"><h2 style="font-size:32px">À lire aussi</h2><a class="small" href="#infos">Toutes les actualités</a></div><div class="top4">${others.map(card).join("")}</div></div>`;
+}
+
+/* Routage */
+const views=[...document.querySelectorAll("[data-view]")];
+function route(){
+  const v=(location.hash||"#accueil").slice(1);
+  const isArt=v.startsWith("actu-");
+  if(isArt)article(v);
+  const ok=isArt?"article":views.some(s=>s.dataset.view===v)?v:"accueil";
+  views.forEach(s=>s.hidden=s.dataset.view!==ok);
+  const navv=isArt?"infos":ok;
+  document.querySelectorAll("#nav a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+navv?"page":"false"));
+  window.scrollTo(0,0);
+  $("#nav").classList.remove("open");$("#burger").setAttribute("aria-expanded","false");
+}
+addEventListener("hashchange",route);
+$("#burger").addEventListener("click",()=>{const o=$("#nav").classList.toggle("open");$("#burger").setAttribute("aria-expanded",o)});
+$("#nav").addEventListener("click",e=>{if(e.target.closest("a")){$("#nav").classList.remove("open");$("#burger").setAttribute("aria-expanded","false")}});
+home();squad();cal();shop();save();route();
+}
+</script>
+</body>
+</html>
