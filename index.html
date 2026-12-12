@@ -281,23 +281,25 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
 .tkhero::after{background:linear-gradient(90deg,rgba(5,15,42,.9),rgba(5,15,42,.35) 65%,rgba(5,15,42,.15)),linear-gradient(180deg,transparent 50%,rgba(5,15,42,.9))}
 .tkhero h1{font-size:clamp(38px,6vw,72px)}
 .zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:22px}
-.zn{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;border-top:6px solid var(--zc)}
+.zn{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.zn h3{display:flex;align-items:center;gap:10px}
 .zn h3{font-size:28px}
 .zn .where{font-size:14px;color:var(--mute);margin-top:-4px}
 .zn .px{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:40px;line-height:1}
 .zn .px small{font-family:Barlow,sans-serif;font-size:15px;font-weight:500;color:var(--mute);margin-left:4px}
 .zn ul{margin:0;padding-left:18px;color:#dbe3ff;font-size:15px}
 .zn .add{margin-top:auto}
-.plan{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
-.plan svg{width:100%;height:auto}
-.plan svg path{cursor:pointer;transition:opacity .15s}
-.plan svg path:hover{opacity:.8}
-.plan dl{margin:0;display:grid;gap:10px}
-.plan dl div{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.plan dl i{width:18px;height:18px;border-radius:4px;background:var(--zc)}
-.plan dt{font-weight:700}
-.plan dd{margin:0;color:var(--mute);font-size:14px}
-@media(max-width:760px){.plan{grid-template-columns:minmax(0,1fr)}}
+.plan{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:center}
+.planimg{background:#fff;border-radius:18px;padding:clamp(8px,2vw,20px)}
+.planimg img{width:100%}
+.sw{display:inline-block;flex:none;width:18px;height:18px;border-radius:4px;background:var(--zc);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+.leg{display:grid;gap:10px}
+.leg button{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:56px}
+.leg button:hover{border-color:rgba(255,255,255,.4)}
+.leg b{display:block}
+.leg small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
+.leg em{font-style:normal;color:#dbe3ff;font-size:14px;white-space:nowrap}
+@media(max-width:960px){.plan{grid-template-columns:minmax(0,1fr)}}
 .perkw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:44px}
 .perkw img{border-radius:16px;width:100%;aspect-ratio:3/2;object-fit:cover}
 @media(max-width:860px){.perkw{grid-template-columns:minmax(0,1fr)}}
@@ -350,10 +352,10 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
 
 <div class="band" style="background:var(--deep)"><div class="wrap">
   <h2>Plan du stade</h2>
-  <p class="small">Une tribune unique fait le tour de la pelouse, divisée en quatre zones. Touchez une zone pour réserver.</p>
+  <p class="small">Une tribune unique fait le tour de la pelouse, sur trois niveaux, divisée en quatre zones. Touchez une zone du plan ou choisissez-la dans la liste pour réserver.</p>
   <div class="plan" style="margin-top:18px">
-    <svg viewBox="0 0 400 300" role="img" aria-label="Plan du Google Izy Park" id="planSvg"></svg>
-    <dl id="planLeg"></dl>
+    <div class="planimg"><img id="planImg" src="plan-stade.png" alt="Plan du Google Izy Park : Tribune Nord en bleu marine, Kop Nini en jaune à l'ouest, Virage Famille en blanc à l'est, Tribune Centrale en bleu clair au sud, côté bancs de touche" width="1600" height="1185" loading="lazy"></div>
+    <div class="leg" id="planLeg"></div>
   </div>
 </div></div>
 
@@ -678,27 +680,38 @@ function article(id){
 
 /* Billetterie */
 const ZONES=[
- {id:"kop",n:"Kop Nini",w:"Virage nord, places debout",c:"#2350d8",abo:[79,49],m:[14,9],li:["L'ambiance des supporters","Tifos et chants les soirs de match"]},
- {id:"fam",n:"Virage Famille",w:"Virage sud",c:"#6f95ff",abo:[99,49],m:[17,9],li:["Espace réservé aux familles","Animations pour les enfants avant le match"]},
- {id:"lat",n:"Latérale Est",w:"Le long de la pelouse, côté est",c:"#ffffff",abo:[139,79],m:[24,14],li:["Vue sur toute la longueur du terrain","Places assises numérotées"]},
- {id:"cen",n:"Tribune Centrale",w:"Côté ouest, face aux caméras",c:"#c9a94b",abo:[189,109],m:[32,19],li:["Meilleure vue du stade","Au niveau des bancs de touche"]}
+ {id:"kop",n:"Kop Nini",w:"Virage ouest, places debout",c:"#deb456",b:"Blocs 125 à 130, 213 à 215 et 325 à 330",abo:[79,49],m:[14,9],li:["L'ambiance des supporters","Tifos et chants les soirs de match"]},
+ {id:"fam",n:"Virage Famille",w:"Virage est",c:"#ffffff",b:"Blocs 107 à 112, 204 à 206 et 307 à 312",abo:[99,49],m:[17,9],li:["Espace réservé aux familles","Animations pour les enfants avant le match"]},
+ {id:"nord",n:"Tribune Nord",w:"Le long de la pelouse, face aux bancs",c:"#082859",b:"Blocs 101 à 106, 131 à 136, 201 à 203, 216 à 218, 301 à 306 et 331 à 336",abo:[139,79],m:[24,14],li:["Vue sur toute la longueur du terrain","Places assises numérotées"]},
+ {id:"cen",n:"Tribune Centrale",w:"Tribune sud, au niveau des bancs de touche",c:"#91d2fd",b:"Blocs 113 à 124, 207 à 212 et 313 à 324",abo:[189,109],m:[32,19],li:["Meilleure vue du stade","À hauteur des bancs et du tunnel des joueurs"]}
 ];
 let tkCtx=null;
 function tickets(){
-  $("#zones").innerHTML=ZONES.map(z=>`<article class="zn" style="--zc:${z.c}"><h3>${esc(z.n)}</h3><div class="where">${esc(z.w)}</div>
+  $("#zones").innerHTML=ZONES.map(z=>`<article class="zn" style="--zc:${z.c}"><h3><i class="sw"></i>${esc(z.n)}</h3><div class="where">${esc(z.w)}</div>
     <div class="px">${z.abo[0]} €<small>les 7 matchs</small></div><div class="small">Moins de 18 ans : ${z.abo[1]} €</div>
     <ul>${z.li.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>
     <button class="add" type="button" data-abo="${z.id}">S'abonner</button></article>`).join("");
-  const ring=(a0,a1)=>{const cx=200,cy=150,R1=[180,135],R0=[132,95],pt=(r,a)=>`${cx+r[0]*Math.cos(a)} ${cy+r[1]*Math.sin(a)}`;
-    return `M${pt(R1,a0)} A${R1[0]} ${R1[1]} 0 0 1 ${pt(R1,a1)} L${pt(R0,a1)} A${R0[0]} ${R0[1]} 0 0 0 ${pt(R0,a0)} Z`};
-  const d=Math.PI/180, arcs={lat:[-50,50],fam:[52,128],cen:[130,230],kop:[232,308]};
-  $("#planSvg").innerHTML=ZONES.map(z=>`<path d="${ring(arcs[z.id][0]*d,arcs[z.id][1]*d)}" fill="${z.c}" data-z="${z.id}"><title>${esc(z.n)}</title></path>`).join("")
-    +`<rect x="125" y="95" width="150" height="110" rx="6" fill="#1f7a3e"/><rect x="125" y="95" width="150" height="110" rx="6" fill="none" stroke="#fff" stroke-opacity=".7"/><line x1="200" y1="95" x2="200" y2="205" stroke="#fff" stroke-opacity=".7"/><circle cx="200" cy="150" r="16" fill="none" stroke="#fff" stroke-opacity=".7"/>`;
-  $("#planLeg").innerHTML=ZONES.map(z=>`<div style="--zc:${z.c}"><i></i><dt>${esc(z.n)}</dt><dd>dès ${z.m[0]} €</dd></div>`).join("");
+  $("#planLeg").innerHTML=ZONES.map(z=>`<button type="button" data-abo="${z.id}" style="--zc:${z.c}"><i class="sw"></i><span><b>${esc(z.n)}</b><small>${esc(z.b)}</small></span><em>dès ${z.m[0]} €</em></button>`).join("");
+  planMap();
   const today=new Date();today.setHours(0,0,0,0);
   $("#tkl").innerHTML=M.filter(m=>m[4]&&pd(m[2])>=today).map(m=>`<div class="tkm"><div class="j">J${m[0]}<span>Domicile</span></div>
     <div class="vs">Nini FC - ${esc(m[3])}<span>${esc(m[6])}</span></div><button type="button" data-match="${m[0]}">Réserver, dès 14 €</button></div>`).join("");
   $("#tkZ").innerHTML=ZONES.map(z=>`<option value="${z.id}">${esc(z.n)}</option>`).join("");
+}
+function planMap(){
+  const img=$("#planImg"),cv=document.createElement("canvas");let ctx=null;
+  const load=()=>{try{cv.width=img.naturalWidth;cv.height=img.naturalHeight;ctx=cv.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0);ctx.getImageData(0,0,1,1)}catch(e){ctx=null}};
+  img.complete?load():img.addEventListener("load",load);
+  const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+  const zoneAt=e=>{if(!ctx)return null;const r=img.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+    if(fx>.25&&fx<.75&&fy>.29&&fy<.71)return null;
+    const x=fx*cv.width|0,y=fy*cv.height|0,W=13,d=ctx.getImageData(Math.max(0,x-W),Math.max(0,y-W),2*W+1,2*W+1).data,votes={};
+    for(let k=0;k<d.length;k+=4){let best=null,bd=1e9;ZONES.forEach(z=>{const[a,b,c]=hex(z.c);const q=(d[k]-a)**2+(d[k+1]-b)**2+(d[k+2]-c)**2;if(q<bd){bd=q;best=z.id}});if(bd<2500)votes[best]=(votes[best]||0)+1}
+    if(!(fx>.785&&fx<.94&&fy>.27&&fy<.75))delete votes.fam;
+    const top=Object.entries(votes).sort((a,b)=>b[1]-a[1])[0];
+    return top&&top[1]>(2*W+1)**2*.3?ZONES.find(z=>z.id===top[0]):null};
+  img.addEventListener("mousemove",e=>{img.style.cursor=zoneAt(e)?"pointer":"default"});
+  img.addEventListener("click",e=>{const z=zoneAt(e);if(z)tkOpen({abo:1,zone:z.id})});
 }
 function tkOpen(ctx){
   tkCtx=ctx;$("#tkMsg").textContent="";
@@ -715,7 +728,6 @@ $("#tkX").addEventListener("click",()=>$("#tk").close());
 document.addEventListener("click",e=>{
   const a=e.target.closest("[data-abo]");if(a)return tkOpen({abo:1,zone:a.dataset.abo});
   const b=e.target.closest("[data-match]");if(b)return tkOpen({match:+b.dataset.match});
-  const p=e.target.closest("#planSvg [data-z]");if(p)return tkOpen({abo:1,zone:p.dataset.z});
   const g=e.target.closest("[data-go]");if(g){e.preventDefault();if(location.hash!=="#billetterie"){location.hash="#billetterie";setTimeout(()=>$("#"+g.dataset.go).scrollIntoView(),50)}else $("#"+g.dataset.go).scrollIntoView({behavior:"smooth"})}
 });
 
