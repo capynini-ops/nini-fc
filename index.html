@@ -290,7 +290,7 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
 .zn ul{margin:0;padding-left:18px;color:#dbe3ff;font-size:15px}
 .zn .add{margin-top:auto}
 .plan{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:center}
-.planimg{background:#fff;border-radius:18px;padding:clamp(8px,2vw,20px)}
+.planimg{margin:0}
 .planimg img{width:100%}
 .sw{display:inline-block;flex:none;width:18px;height:18px;border-radius:4px;background:var(--zc);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
 .leg{display:grid;gap:10px}
@@ -354,7 +354,7 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
   <h2>Plan du stade</h2>
   <p class="small">Une tribune unique fait le tour de la pelouse, sur trois niveaux, divisée en quatre zones. Touchez une zone du plan ou choisissez-la dans la liste pour réserver.</p>
   <div class="plan" style="margin-top:18px">
-    <div class="planimg"><img id="planImg" src="plan-stade.png" alt="Plan du Google Izy Park : Tribune Nord en bleu marine, Kop Nini en jaune à l'ouest, Virage Famille en blanc à l'est, Tribune Centrale en bleu clair au sud, côté bancs de touche" width="1600" height="1185" loading="lazy"></div>
+    <div class="planimg"><img id="planImg" src="plan-stade.png" alt="Plan du Google Izy Park : Kop Nini en bleu marine au nord, Tribune Centrale en jaune à l'ouest, Latérale Est en blanc à l'est, Virage Famille en bleu clair au sud" width="1600" height="1185" loading="lazy"></div>
     <div class="leg" id="planLeg"></div>
   </div>
 </div></div>
@@ -680,10 +680,10 @@ function article(id){
 
 /* Billetterie */
 const ZONES=[
- {id:"kop",n:"Kop Nini",w:"Virage ouest, places debout",c:"#deb456",b:"Blocs 125 à 130, 213 à 215 et 325 à 330",abo:[79,49],m:[14,9],li:["L'ambiance des supporters","Tifos et chants les soirs de match"]},
- {id:"fam",n:"Virage Famille",w:"Virage est",c:"#ffffff",b:"Blocs 107 à 112, 204 à 206 et 307 à 312",abo:[99,49],m:[17,9],li:["Espace réservé aux familles","Animations pour les enfants avant le match"]},
- {id:"nord",n:"Tribune Nord",w:"Le long de la pelouse, face aux bancs",c:"#082859",b:"Blocs 101 à 106, 131 à 136, 201 à 203, 216 à 218, 301 à 306 et 331 à 336",abo:[139,79],m:[24,14],li:["Vue sur toute la longueur du terrain","Places assises numérotées"]},
- {id:"cen",n:"Tribune Centrale",w:"Tribune sud, au niveau des bancs de touche",c:"#91d2fd",b:"Blocs 113 à 124, 207 à 212 et 313 à 324",abo:[189,109],m:[32,19],li:["Meilleure vue du stade","À hauteur des bancs et du tunnel des joueurs"]}
+ {id:"kop",n:"Kop Nini",w:"Tribune nord, places debout",c:"#082859",b:"Blocs 101 à 106, 131 à 136, 201 à 203, 216 à 218, 301 à 306 et 331 à 336",abo:[79,49],m:[14,9],li:["L'ambiance des supporters","Tifos et chants les soirs de match"]},
+ {id:"fam",n:"Virage Famille",w:"Tribune sud, côté bancs de touche",c:"#91d2fd",b:"Blocs 113 à 124, 207 à 212 et 313 à 324",abo:[99,49],m:[17,9],li:["Espace réservé aux familles","Animations pour les enfants avant le match"]},
+ {id:"lat",n:"Latérale Est",w:"Tribune est",c:"#ffffff",b:"Blocs 107 à 112, 204 à 206 et 307 à 312",abo:[139,79],m:[24,14],li:["Vue dans l'axe du terrain","Places assises numérotées"]},
+ {id:"cen",n:"Tribune Centrale",w:"Tribune ouest",c:"#deb456",b:"Blocs 125 à 130, 213 à 215 et 325 à 330",abo:[189,109],m:[32,19],li:["Meilleure vue du stade","Places assises numérotées"]}
 ];
 let tkCtx=null;
 function tickets(){
@@ -706,8 +706,8 @@ function planMap(){
   const zoneAt=e=>{if(!ctx)return null;const r=img.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
     if(fx>.25&&fx<.75&&fy>.29&&fy<.71)return null;
     const x=fx*cv.width|0,y=fy*cv.height|0,W=13,d=ctx.getImageData(Math.max(0,x-W),Math.max(0,y-W),2*W+1,2*W+1).data,votes={};
-    for(let k=0;k<d.length;k+=4){let best=null,bd=1e9;ZONES.forEach(z=>{const[a,b,c]=hex(z.c);const q=(d[k]-a)**2+(d[k+1]-b)**2+(d[k+2]-c)**2;if(q<bd){bd=q;best=z.id}});if(bd<2500)votes[best]=(votes[best]||0)+1}
-    if(!(fx>.785&&fx<.94&&fy>.27&&fy<.75))delete votes.fam;
+    for(let k=0;k<d.length;k+=4){if(d[k+3]<128)continue;let best=null,bd=1e9;ZONES.forEach(z=>{const[a,b,c]=hex(z.c);const q=(d[k]-a)**2+(d[k+1]-b)**2+(d[k+2]-c)**2;if(q<bd){bd=q;best=z.id}});if(bd<2500)votes[best]=(votes[best]||0)+1}
+    if(!(fx>.785&&fx<.94&&fy>.27&&fy<.75))delete votes.lat;
     const top=Object.entries(votes).sort((a,b)=>b[1]-a[1])[0];
     return top&&top[1]>(2*W+1)**2*.3?ZONES.find(z=>z.id===top[0]):null};
   img.addEventListener("mousemove",e=>{img.style.cursor=zoneAt(e)?"pointer":"default"});
