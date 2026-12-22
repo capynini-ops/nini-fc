@@ -164,6 +164,12 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
 </div></div>
 
 <style>
+.une{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 20px;margin-top:20px}
+.une .big{grid-column:span 2;grid-row:span 2}
+.une .big img{aspect-ratio:16/11}
+.une .big h3{font-size:clamp(28px,3.2vw,40px)}
+@media(max-width:960px){.une{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.une{grid-template-columns:minmax(0,1fr)}.une .big{grid-column:auto;grid-row:auto}}
 .top4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:20px}
 .nc{display:flex;flex-direction:column;background:transparent;border-radius:2px;overflow:hidden;text-decoration:none}
 .nc img{aspect-ratio:4/3;width:100%;height:auto;object-fit:cover;object-position:50% 20%}
@@ -175,12 +181,7 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
 </style>
 <div class="band"><div class="wrap">
   <div class="hd"><h2>À la une</h2><a class="small" href="#infos">Toutes les actualités</a></div>
-  <div class="top4">
-        <a class="nc" href="#actu-jonathan-david-et-german-valera-rejoignent-le-club"><img src="david.jpg" alt="" loading="lazy"><div><span class="pill">Mercato</span><h3>Jonathan David et Germán Valera rejoignent le club</h3><span class="small">11 décembre</span></div></a>
-    <a class="nc" href="#actu-nico-williams-arrive-avec-six-autres-recrues"><img src="nico.jpg" alt="" loading="lazy"><div><span class="pill">Mercato</span><h3>Nico Williams arrive avec six autres recrues</h3><span class="small">11 décembre</span></div></a>
-    <a class="nc" href="#actu-la-collection-de-noel-est-arrivee"><img src="noel-famille.jpg" alt="" loading="lazy"><div><span class="pill">Boutique</span><h3>La collection de Noël est arrivée</h3><span class="small">Pull, bonnet, écharpe et décorations</span></div></a>
-    <a class="nc" href="#boutique"><img src="away-front.jpg" alt="" loading="lazy"><div><span class="pill">Boutique</span><h3>Les maillots extérieur et third sont en vente</h3><span class="small">89 €, flocage au choix</span></div></a>
-  </div>
+  <div class="une" id="une"></div>
 </div></div>
 
 <style>
@@ -805,10 +806,13 @@ $("#cls").addEventListener("click",()=>$("#dlg").close());
 
 /* Infos */
 const slug=t=>"actu-"+t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
-const NW=NEWS.map(n=>({d:n[0],m:n[1],tag:n[2],t:n[3],body:n[4],imgs:n[5]||[],id:slug(n[3])}));
+const MOIS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const NW=NEWS.map((n,i)=>{const mi=MOIS.indexOf(n[1]),y=mi<7?2027:2026;return {d:n[0],m:n[1],y,k:y*10000+(mi+1)*100+ +n[0],i,tag:n[2],t:n[3],body:n[4],imgs:n[5]||[],id:slug(n[3])}})
+  .sort((a,b)=>b.k-a.k||a.i-b.i);
 const thumb=n=>n.imgs[0]?`<img src="${n.imgs[0]}" alt="" loading="lazy">`:`<div class="ph0"><img src="crest-white.png" alt=""></div>`;
-const card=n=>`<a class="nc" href="#${n.id}">${thumb(n)}<div><span class="pill">${esc(n.tag)}</span><h3>${esc(n.t)}</h3><span class="small">${n.d} ${n.m} 2026</span></div></a>`;
+const card=n=>`<a class="nc" href="#${n.id}">${thumb(n)}<div><span class="pill">${esc(n.tag)}</span><h3>${esc(n.t)}</h3><span class="small">${n.d} ${n.m} ${n.y}</span></div></a>`;
 $("#news").innerHTML=NW.map(card).join("");
+$("#une").innerHTML=NW.slice(0,5).map((n,k)=>k?card(n):card(n).replace('class="nc"','class="nc big"')).join("");
 function article(id){
   const i=NW.findIndex(n=>n.id===id);const n=NW[i]||NW[0];
   const raw=n.body.split(/(?<=[.!?])\s+/);const paras=[];
@@ -816,7 +820,7 @@ function article(id){
   const chunks=[];for(let k=0;k<paras.length;k+=2)chunks.push(paras.slice(k,k+2).join(" "));
   const others=NW.filter(x=>x!==n).slice(0,3);
   $("#art").innerHTML=`<a class="back" href="#infos">← Toutes les actualités</a>
-  <div><span class="pill">${esc(n.tag)}</span> <span class="small">${n.d} ${n.m} 2026</span></div>
+  <div><span class="pill">${esc(n.tag)}</span> <span class="small">${n.d} ${n.m} ${n.y}</span></div>
   <h1>${esc(n.t)}</h1>
   ${n.imgs[0]?`<img class="cover" src="${n.imgs[0]}" alt="">`:""}
   ${chunks.map(c=>`<p>${esc(c.trim())}</p>`).join("")}
