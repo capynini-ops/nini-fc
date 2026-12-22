@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nini FC</title>
+<!-- OG -->
 <meta name="claude:search" content="Site officiel de Nini FC, club de football. On y consulte l'effectif avec les stats des joueurs, le calendrier des 14 journées, la billetterie et la campagne d'abonnement, la boutique officielle avec panier et les communiqués du club. Look de site de club pro, rayures bleu marine et bleu roi, écusson NINI, photos de présentation du maillot.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -461,7 +462,10 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
 .art h1{font-size:clamp(36px,6vw,60px);margin:12px 0 8px}
 .art .cover{border-radius:2px;margin:22px 0;width:100%}
 .art p{font-size:18px;line-height:1.65;color:#e6ecff;margin:0 0 16px}
-.art .more{margin-top:40px;border-top:1px solid var(--line);padding-top:24px}
+.art .share{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:28px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+.shb{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.4);border-radius:2px;background:transparent;color:#fff;font:600 15px Barlow,sans-serif;text-decoration:none}
+.shb:hover{border-color:#fff}
+.more{margin-top:40px;border-top:1px solid var(--line);padding-top:24px}
 .art .more .top4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 </style>
 <div class="band"><div class="wrap"><article class="art" id="art"></article></div></div>
@@ -835,7 +839,16 @@ function article(id){
   ${n.imgs[0]?`<img class="cover" src="${n.imgs[0]}" alt="">`:""}
   ${chunks.map(c=>`<p>${esc(c.trim())}</p>`).join("")}
   ${n.imgs.slice(1).map(s=>`<img class="cover" src="${s}" alt="" loading="lazy">`).join("")}
+  <div class="share" id="share" hidden><span class="small">Partager l'article</span><a class="shb" id="shWa" target="_blank" rel="noopener">WhatsApp</a><button class="shb" type="button" id="shCp">Copier le lien</button><span class="small" id="shMsg" role="status"></span></div>
   <div class="more"><div class="hd"><h2 style="font-size:32px">À lire aussi</h2><a class="small" href="#infos">Toutes les actualités</a></div><div class="top4">${others.map(card).join("")}</div></div>`;
+  shareSetup(n);
+}
+/* Partage : la page actu/<slug>.html porte l'aperçu (image + titre) lu par WhatsApp */
+function shareSetup(n){
+  const url=new URL("actu/"+n.id.replace(/^actu-/,"")+".html",location.href.split("#")[0]).href;
+  $("#shWa").href="https://wa.me/?text="+encodeURIComponent(n.t+" "+url);
+  $("#shCp").onclick=async()=>{try{if(navigator.share&&matchMedia("(pointer:coarse)").matches){await navigator.share({title:n.t,url})}else{await navigator.clipboard.writeText(url);$("#shMsg").textContent="Lien copié"}}catch(e){}};
+  fetch(url,{method:"HEAD"}).then(r=>{if(r.ok)$("#share").hidden=false}).catch(()=>{});
 }
 
 /* Billetterie */
