@@ -98,9 +98,9 @@ nav a:hover{color:#fff}
   <img src="supporters.jpg" alt="Les supporters de Nini FC en tribune, drapeaux et écharpes aux couleurs du club" width="1672" height="941">
   <div class="wrap">
     <span class="pill">Billetterie</span>
-    <h1>Campagne d'abonnement <span style="white-space:nowrap">2026-27</span></h1>
-    <p>Sept matchs au Google Izy Park, la même place à chaque rencontre, à partir de 79 €. La campagne reste ouverte jusqu'au 19 décembre.</p>
-    <a class="cta" href="#billetterie">S'abonner</a><a class="cta ghost" href="#billetterie" data-go="billets">Billets à l'unité</a>
+    <h1 id="carNh">Prochain match au Google Izy Park</h1>
+    <p class="nhTxt"></p>
+    <a class="cta" href="#billetterie" data-go="billets">Réserver mes places</a><a class="cta ghost" href="#calendrier">Voir le calendrier</a>
   </div>
 </div>
 <div class="hero" role="group" aria-roledescription="diapositive" aria-label="2 sur 2" aria-hidden="true">
@@ -349,21 +349,26 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
 <div class="hero tkhero">
   <img src="supporters.jpg" alt="Les supporters de Nini FC en tribune, drapeaux et écharpes aux couleurs du club" width="1672" height="941">
   <div class="wrap">
-    <span class="pill">Campagne d'abonnement 2026-27</span>
-    <h1>Abonnez-vous au Google Izy Park</h1>
-    <p>Sept matchs à domicile, la même place à chaque rencontre, à partir de 79 €. La campagne reste ouverte jusqu'au 19 décembre, jour de la réception de Valimches CF.</p>
-    <a class="cta" href="#billetterie" data-go="abos">Choisir mon abonnement</a><a class="cta ghost" href="#billetterie" data-go="billets">Billets à l'unité</a>
+    <span class="pill">Billetterie 2026-27</span>
+    <h1>Venez au Google Izy Park</h1>
+    <p class="nhTxt"></p>
+    <a class="cta" href="#billetterie" data-go="billets">Réserver mes places</a><a class="cta ghost" href="#billetterie" data-go="plan">Voir le plan du stade</a>
   </div>
 </div>
 
+<div class="band" id="billets"><div class="wrap">
+  <h2>Billets à l'unité</h2>
+  <p class="small">Matchs de Nini FC au Google Izy Park.</p>
+  <div class="tkl" id="tkl"></div>
+</div></div>
+
 <div class="band" id="abos"><div class="wrap">
-  <h2>Abonnements</h2>
-  <p class="small" style="margin:6px 0 0">Déjà abonné ? <a href="#connexion">Connectez-vous</a> pour retrouver votre carte et votre place.</p>
-  <table class="tarifs"><thead><tr><th scope="col">Zone</th><th scope="col">Emplacement</th><th scope="col" class="n">Plein tarif</th><th scope="col" class="n">Moins de 18 ans</th><th scope="col"><span class="vh">Réserver</span></th></tr></thead><tbody id="zones"></tbody></table>
+  <h2>Abonnés 2026-27</h2>
+  <p style="margin:8px 0 0;color:#dbe3ff;max-width:68ch">La campagne d'abonnement 2026-27 est terminée. Les abonnés retrouvent leur carte et leur place attitrée dans leur <a href="#connexion">espace supporter</a>. Des billets restent disponibles à l'unité pour chaque match à domicile.</p>
   <div class="perkw">
   <img src="carte-abonne.jpg" alt="Carte d'abonné Nini FC saison 2026-2027 posée sur un siège du Google Izy Park" width="1200" height="800" loading="lazy">
   <div>
-  <h3 style="font-size:30px">Ce que comprend l'abonnement</h3>
+  <h3 style="font-size:30px">Les avantages abonnés</h3>
   <ol class="perks">
     <li><b>Une place attitrée</b><span>Le même siège pour les sept matchs du club au Google Izy Park.</span></li>
     <li><b>Carte d'abonné</b><span>Carte nominative à l'écusson NINI, à présenter aux portes ou sur smartphone.</span></li>
@@ -376,20 +381,14 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
 
 <div class="band" id="plan" style="background:var(--deep)"><div class="wrap">
   <h2>Plan du stade</h2>
-  <p class="small">Une tribune unique fait le tour de la pelouse, sur trois niveaux, divisée en quatre zones. Touchez une zone du plan ou choisissez-la dans la liste pour réserver.</p>
+  <p class="small">Une tribune unique fait le tour de la pelouse, sur trois niveaux, divisée en quatre zones. Touchez une zone du plan ou choisissez-la dans la liste pour réserver vos places au prochain match.</p>
   <div class="plan" style="margin-top:18px">
     <div class="planimg"><img id="planImg" src="plan-stade.png" alt="Plan du Google Izy Park : Kop Nini en bleu marine au nord, Tribune Centrale en jaune à l'ouest, Latérale Est en blanc à l'est, Virage Famille en bleu clair au sud" width="1600" height="1185" loading="lazy"></div>
     <div class="leg" id="planLeg"></div>
   </div>
 </div></div>
 
-<div class="band" id="billets"><div class="wrap">
-  <h2>Billets à l'unité</h2>
-  <p class="small">Matchs de Nini FC au Google Izy Park.</p>
-  <div class="tkl" id="tkl"></div>
-</div></div>
-
-<div class="band" style="padding-top:0"><div class="wrap">
+<div class="band"><div class="wrap">
   <h2>Infos pratiques</h2>
   <dl class="infol">
     <div><dt>Ouverture des portes</dt><dd>1 h 30 avant le coup d'envoi.</dd></div>
@@ -633,7 +632,7 @@ dialog h3{font-size:28px;margin-bottom:10px}
     </div>
     <nav class="fcols" aria-label="Plan du site">
       <div><h4>Le club</h4><a href="#effectif">Effectif</a><a href="#calendrier">Calendrier</a><a href="#infos">Actualités</a><a href="#club">Google Izy Park</a></div>
-      <div><h4>Billetterie</h4><a href="#billetterie" data-go="abos">Abonnements</a><a href="#billetterie" data-go="billets">Billets à l'unité</a><a href="#billetterie" data-go="plan">Plan du stade</a></div>
+      <div><h4>Billetterie</h4><a href="#billetterie" data-go="abos">Espace abonnés</a><a href="#billetterie" data-go="billets">Billets à l'unité</a><a href="#billetterie" data-go="plan">Plan du stade</a></div>
       <div><h4>Boutique</h4><a href="#boutique">Maillots 2026-27</a><a href="#boutique">Collection de Noël</a><a href="#mentions" data-go="cgv">Livraison et retours</a></div>
     </nav>
   </div>
@@ -849,9 +848,11 @@ const ZONES=[
 let tkCtx=null,tkZone=null;
 const MINP=Math.min(...ZONES.map(z=>z.m[1]));
 function tickets(){
-  $("#zones").innerHTML=ZONES.map(z=>`<tr style="--zc:${z.c}"><th scope="row"><i class="sw"></i>${esc(z.n)}</th><td data-l="Emplacement">${esc(z.w)}</td><td class="n" data-l="Plein tarif">${z.abo[0]} €</td><td class="n" data-l="Moins de 18 ans">${z.abo[1]} €</td><td><button class="sub" type="button" data-abo="${z.id}">S'abonner</button></td></tr>`).join("");
-  $("#planLeg").innerHTML=ZONES.map(z=>`<button type="button" data-abo="${z.id}" style="--zc:${z.c}"><i class="sw"></i><span><b>${esc(z.n)}</b><small>${esc(z.b)}</small></span><em>dès ${z.m[1]} €</em></button>`).join("");
-  planMap($("#planImg"),z=>tkOpen({abo:1,zone:z.id}));
+  const nh=nextHome();if(nh)$("#carNh").textContent=`Nini FC - ${nh[3]}`;
+  document.querySelectorAll(".nhTxt").forEach(e=>e.textContent=nh?`Prochain match à domicile : Nini FC - ${nh[3]}, ${(nh[6][0].toLowerCase()+nh[6].slice(1)).replace(", "," à ")}. Billets à partir de ${MINP} €.`:"");
+  if($("#zones"))$("#zones").innerHTML=ZONES.map(z=>`<tr style="--zc:${z.c}"><th scope="row"><i class="sw"></i>${esc(z.n)}</th><td data-l="Emplacement">${esc(z.w)}</td><td class="n" data-l="Plein tarif">${z.abo[0]} €</td><td class="n" data-l="Moins de 18 ans">${z.abo[1]} €</td><td><button class="sub" type="button" data-abo="${z.id}">S'abonner</button></td></tr>`).join("");
+  $("#planLeg").innerHTML=ZONES.map(z=>`<button type="button" data-zone="${z.id}" style="--zc:${z.c}"><i class="sw"></i><span><b>${esc(z.n)}</b><small>${esc(z.b)}</small></span><em>dès ${z.m[1]} €</em></button>`).join("");
+  planMap($("#planImg"),z=>tkOpenNext(z.id));
   const today=new Date();today.setHours(0,0,0,0);
   $("#tkl").innerHTML=M.filter(m=>m[4]&&pd(m[2])>=today).map(m=>`<div class="tkm"><div class="j">J${m[0]}<span>Domicile</span></div>
     <div class="vs">Nini FC - ${esc(m[3])}<span>${esc(m[6])}</span></div><button type="button" data-match="${m[0]}">Réserver, dès ${MINP} €</button></div>`).join("");
@@ -872,6 +873,8 @@ function planMap(img,pick){
   img.addEventListener("mousemove",e=>{img.style.cursor=zoneAt(e)?"pointer":"default"});
   img.addEventListener("click",e=>{const z=zoneAt(e);if(z)pick(z)});
 }
+const nextHome=()=>{const t=new Date();t.setHours(0,0,0,0);return M.find(m=>m[4]&&pd(m[2])>=t)};
+function tkOpenNext(zone){const m=nextHome();if(m)tkOpen({match:m[0],zone})}
 function tkSetZone(id){
   tkZone=ZONES.find(z=>z.id===id)||null;
   [...$("#tkZones").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.z===id));
@@ -896,7 +899,7 @@ $("#tkZones").addEventListener("click",e=>{const b=e.target.closest("[data-z]");
 $("#tkGo").addEventListener("click",()=>{if(!tkZone){$("#tkMsg").textContent="Choisissez une zone pour continuer.";return}$("#tkMsg").textContent="La vente en ligne ouvre bientôt. Les guichets du Google Izy Park sont ouverts les jours de match."});
 $("#tkX").addEventListener("click",()=>$("#tk").close());
 document.addEventListener("click",e=>{
-  const a=e.target.closest("[data-abo]");if(a)return tkOpen({abo:1,zone:a.dataset.abo});
+  const zb=e.target.closest("[data-zone]");if(zb)return tkOpenNext(zb.dataset.zone);
   const b=e.target.closest("[data-match]");if(b)return tkOpen({match:+b.dataset.match});
   const g=e.target.closest("[data-go]");if(g){e.preventDefault();const tgt=g.getAttribute("href")||"#billetterie";if(location.hash!==tgt){location.hash=tgt;setTimeout(()=>$("#"+g.dataset.go).scrollIntoView(),50)}else $("#"+g.dataset.go).scrollIntoView({behavior:"smooth"})}
 });
