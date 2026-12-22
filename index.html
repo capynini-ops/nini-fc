@@ -16,6 +16,7 @@ h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margi
 h2{font-size:clamp(32px,5vw,48px)}
 a{color:inherit}
 img{max-width:100%;height:auto;display:block}
+[hidden]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
@@ -157,7 +158,7 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
     </div>
     <div class="panel">
       <h3>Classement</h3>
-      <table><thead><tr><th>#</th><th>Club</th><th class="n">J</th><th class="n">Pts</th></tr></thead><tbody id="std"></tbody></table>
+      <table><thead><tr><th>#</th><th>Club</th><th class="n">J</th><th class="n"><abbr title="Différence de buts">+/-</abbr></th><th class="n">Pts</th></tr></thead><tbody id="std"></tbody></table>
       <a class="small" href="#calendrier" style="display:inline-block;margin-top:12px">Voir le calendrier complet</a>
     </div>
   </div>
@@ -262,6 +263,9 @@ tr.me td{color:#fff;font-weight:700;background:rgba(35,80,216,.35)}
 .fx .r{text-align:right;font-size:14px;color:var(--mute)}
 .fx .r b{display:block;color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:20px}
 .fx.home{border-left:6px solid var(--royal)}
+.fx .r .score{font-size:26px;line-height:1}
+.fx .oc{display:inline-block;margin-top:4px;padding:1px 6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fff}
+.oc-V{background:#1f8a4c}.oc-N{background:#5b6788}.oc-D{background:#b8323a}
 .fx.away{border-left:6px solid #fff}
 .fx.now{background:var(--royal)}
 .fx.now .r,.fx.now .j span{color:#e6ecff}
@@ -672,6 +676,10 @@ const P=[
 {n:20,name:"Jonathan David",sh:"David",pos:"A",club:"Atlético",q:16,pay:80,pl:8,av:5.75,g:3,img:"david-studio.jpg"}
 ];
 const POS={G:"Gardiens",D:"Défenseurs",M:"Milieux",A:"Attaquants"};
+/* Résultats (score dans l'ordre domicile - extérieur) et classement */
+const RES={1:"0-0",2:"6-5"};
+const STAND=[["Kakao FC",2,6,5],["Nini FC",2,4,1],["Atlético Jaireone",2,3,1],["Nasser Team",2,3,0],["Savidan FC",2,3,-1],["Valimches CF",2,1,-1],["Olympique Barcelone",2,1,-2],["FC Catalonia",2,1,-3]];
+const outcome=m=>{const r=RES[m[0]];if(!r)return null;const[a,b]=r.split("-").map(Number);const us=m[4]?a:b,them=m[4]?b:a;return us>them?"Victoire":us<them?"Défaite":"Nul"};
 const T={
 "Nini FC":["#0b1f4d","#2350d8"],"Olympique Barcelone":["#ffffff","#3fae4a"],"Valimches CF":["#ffffff","#d7263d"],
 "Savidan FC":["#ffffff","#e0342b"],"Nasser Team":["#3557c9","#3fae4a"],"Kakao FC":["#2f6fe0","#1d3d8f"],
@@ -706,6 +714,7 @@ const SHOP=[
 
 ];
 const NEWS=[
+["22","déc.","Match","Nini FC renverse Valimches CF au terme d'un match fou (6-5)","Nini FC a remporté sa première victoire de la saison samedi au Google Izy Park, en battant Valimches CF 6-5 lors de la deuxième journée. Le match a basculé plusieurs fois, et l'équipe a dû revenir de loin pour s'imposer. Valimches a pris le dessus en première période, porté par un Georges Mikautadze décidé à répondre aux propos de la semaine. L'attaquant a inscrit un doublé contre son ancien club, et Jude Bellingham, Vargas et Oroz ont également trouvé le chemin des filets. Mené au score, Nini FC n'a jamais lâché. Adrián Niño, discret à Barcelone, a signé un doublé pour relancer son équipe, et les défenseurs Carlos Romero et Adrià Pedrosa sont montés marquer chacun un but. Le capitaine Jorge de Frutos a lui aussi marqué, quatre jours après sa réponse à Mikautadze. Thibaut Courtois a multiplié les arrêts dans les buts de Valimches, sans pouvoir empêcher la remontée. Nico Williams a été élu homme du match. Buteur, il a pesé sur chaque action offensive et a fait la différence dans le dernier tiers de la rencontre. À la fin du match, Mikautadze est allé prendre l'entraîneur Axel Nini dans ses bras, sous les applaudissements du Google Izy Park. Les échanges de la semaine sont restés sur le terrain, et l'attaquant a quitté son ancien stade salué par les supporters. Avec ce succès, Nini FC compte 4 points après deux journées et occupe la deuxième place du classement, derrière Kakao FC. Le club se déplace sur la pelouse de Savidan FC samedi 2 janvier à 14 h pour la troisième journée.",["nico.jpg"]],
 ["18","déc.","Avant-match","Jorge de Frutos répond à Georges Mikautadze avant la réception de Valimches CF","Passé par Nini FC la saison dernière, Georges Mikautadze retrouvera son ancien club samedi au Google Izy Park, cette fois sous le maillot de Valimches CF. L'attaquant géorgien a fait monter la tension jeudi, face à la presse. « Je connais cette défense par cœur, je sais où elle souffre. Samedi, je vais leur faire vivre l'enfer », a-t-il déclaré. Il a ajouté que le 4-4 de son équipe contre le FC Catalonia n'était « qu'un échauffement ». Le capitaine de Nini FC, Jorge de Frutos, lui a répondu ce vendredi en marge de l'entraînement. Il a d'abord rappelé que Mikautadze n'avait pas marqué un seul but sous les couleurs du club la saison dernière. « Je regrette ces propos. Quand on n'a pas marqué de toute la saison avec nous, on devrait faire preuve d'un peu plus d'humilité », a-t-il expliqué. Le capitaine a ensuite donné rendez-vous à l'attaquant pour le match du week-end. « On l'attend au Google Izy Park. J'espère simplement qu'il ne va pas se dégonfler d'ici samedi, et qu'il viendra s'excuser dans notre vestiaire après la défaite », a conclu Jorge de Frutos. Le coup d'envoi de Nini FC - Valimches CF sera donné samedi 19 décembre à 14 h, et les derniers billets sont disponibles à la billetterie.",["defrutos-article.jpg"]],
 ["15","déc.","Match","Match nul et vierge à Barcelone pour la première journée","Nini FC a ouvert sa saison par un match nul 0-0 sur le terrain de l'Olympique Barcelone, lors de la première journée disputée du 11 au 14 décembre. Les deux équipes se sont présentées avec des blocs très compacts, et les attaquants ont trouvé peu d'espaces. Aligné en 3-4-3, Nini FC s'est appuyé sur sa ligne de trois défenseurs. Marc Bartra et Carlos Romero ont été les plus solides, avec Kike Salas dans l'axe. L'Olympique Barcelone a opposé une défense à quatre tout aussi fermée. Eric García, capitaine du jour, et Pau Cubarsí ont tenu le centre, et Joan García a capté les rares frappes cadrées de Nini FC. Au milieu, Ruiz de Galarreta a orienté le jeu barcelonais, pendant que Berenguer et Pepelu cherchaient à alimenter l'attaque. Germán Valera a été le plus entreprenant sur son côté gauche, le capitaine Jorge de Frutos étant bien tenu à droite. Devant, Nico Williams a été le joueur le plus dangereux de Nini FC, avec plusieurs accélérations dans l'axe sans trouver la faille. Adrián Niño a connu une soirée difficile sur le côté gauche, et Abde Ezzalzouli n'a pas réussi à faire la différence à droite. Dans les buts, Stole Dimitrievski a connu quelques moments d'hésitation, mais il termine la rencontre sans encaisser de but. Gerard Moreno et Anthony Gordon, en pointe pour l'Olympique Barcelone, n'ont pas su en profiter. Nini FC dispute son premier match à domicile samedi 19 décembre à 14 h, au Google Izy Park, face à Valimches CF. Valimches a fait match nul 4-4 contre le FC Catalonia lors de la première journée, avec un doublé de Fermín López et des buts de Jude Bellingham et Arnaut Danjuma. La défense de Nini FC, qui n'a rien concédé à Barcelone, sera donc testée par une attaque qui vient de marquer quatre buts. Les billets pour la rencontre sont disponibles à la billetterie.",["bartra.jpg"]],
 ["11","déc.","Boutique","La collection de Noël est arrivée","Pour les fêtes, la boutique accueille trois articles en tricot bleu marine et blanc. Le pull de Noël porte l'écusson NINI brodé au centre, entouré de flocons et de frises jacquard. Le bonnet à pompon reprend les mêmes motifs, avec l'écusson sur le revers. L'écharpe affiche l'écusson d'un côté et la devise du club, « Notre identité. Notre force. », de l'autre. Un calendrier de l'Avent et un lot de quatre boules de Noël aux couleurs du club complètent la collection, disponible dès maintenant en boutique.",["noel-famille.jpg"]],
@@ -737,7 +746,9 @@ function home(){
   const cur=M.find(m=>pd(m[1])<=today&&pd(m[2])>=today);
   const nxt=M.find(m=>pd(m[1])>today);
   const curP=$("#nm").closest(".panel");
-  if(cur){$("#nmLabel").textContent=`Journée ${cur[0]} · ${cur[6]}`;$("#nm").innerHTML=vs(cur,"0-0");}
+  const last=[...M].reverse().find(m=>RES[m[0]]&&pd(m[2])<today);
+  if(cur){$("#nmLabel").textContent=`Journée ${cur[0]} · ${cur[6]}`;$("#nm").innerHTML=vs(cur,RES[cur[0]]||"0-0");}
+  else if(last){$("#nmTitle").textContent="Dernier résultat";$("#nmLabel").textContent=`Journée ${last[0]} · ${outcome(last)}`;$("#nm").innerHTML=vs(last,RES[last[0]]);}
   else curP.hidden=true;
   if(nxt){
     const venue=nxt[4]?"Google Izy Park":"À l'extérieur";
@@ -750,8 +761,7 @@ function home(){
       $("#cd").innerHTML=`<div><b>${d}</b>jours</div><div><b>${hh}</b>heures</div><div><b>${mm}</b>min</div>`};
     tick();setInterval(tick,30000);
   } else $("#nxP").hidden=true;
-  const teams=Object.keys(T).sort((a,b)=>a==="Nini FC"?-1:b==="Nini FC"?1:a.localeCompare(b,"fr"));
-  $("#std").innerHTML=teams.map((t,i)=>`<tr class="${t==="Nini FC"?"me":""}"><td>${i+1}</td><td>${esc(t)}</td><td class="n">0</td><td class="n">0</td></tr>`).join("");
+  $("#std").innerHTML=STAND.map(([t,j,pts,d],i)=>`<tr class="${t==="Nini FC"?"me":""}"><td>${i+1}</td><td>${esc(t)}</td><td class="n">${j}</td><td class="n">${d>0?"+"+d:d}</td><td class="n">${pts}</td></tr>`).join("");
 }
 
 /* Effectif */
@@ -769,7 +779,7 @@ function cal(){
   $("#cal").innerHTML=M.map(m=>{const live=pd(m[1])<=today&&pd(m[2])>=today;
     return `<div class="fx ${m[4]?"home":"away"} ${live?"now":""}"><div class="j">J${m[0]}<span>${m[4]?"Domicile":"Extérieur"}</span></div>
     <div class="opp">${m[4]?`<span class="us">Nini FC</span><span class="sep">-</span>${esc(m[3])}`:`${esc(m[3])}<span class="sep">-</span><span class="us">Nini FC</span>`}</div>
-    <div class="r"><b>${live?"En cours · 0-0":esc(m[6].split(",")[0])}</b>${live?esc(m[6]):(m[6].split(",")[1]||"").trim()}</div></div>`}).join("");
+    <div class="r">${RES[m[0]]&&!live?`<b class="score">${RES[m[0]]}</b><span class="oc oc-${outcome(m)[0]}">${outcome(m)}</span>`:`<b>${live?"En cours · "+(RES[m[0]]||"0-0"):esc(m[6].split(",")[0])}</b>${live?esc(m[6]):(m[6].split(",")[1]||"").trim()}`}</div></div>`}).join("");
 }
 
 /* Boutique */
