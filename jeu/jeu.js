@@ -42,16 +42,17 @@ const SPECIAL = { 18: "fusee", 20: "fusee", 15: "fusee", 5: "fusee", 4: "fusee",
 const forme = n => E.mode === "amical" ? 100 : (E.s.fo && E.s.fo[n]) ?? 100, auJour = p => { const k = 1 - (100 - forme(p.n)) * .0022; return { ...p, vit: Math.round(p.vit * k), tir: Math.round(p.tir * k), pas: Math.round(p.pas * k), def: Math.round(p.def * k) }; };
 const jauge = v => `<i class="fo${v < 40 ? " bas" : ""}">${Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.round(v / 10) ? "o" : ""}"></u>`).join("")}</i>`;
 const PEAU = ["#f1c7a3", "#d9a273", "#a76c45", "#71452b"];
-/* couleurs, dessin du maillot, sigle, famille de couleur, force, joueurs connus */
+/* couleurs, dessin du maillot, sigle, famille de couleur, force, joueurs connus ;
+   l : logo en pixels (33 x 29 au plus) ; m : détails du maillot (col, short, chaussettes, revers des manches), porté sauf si Nini FC joue dans la même couleur */
 const CLUBS = {
   "Nini FC": { c: ["#0b1f4d", "#2350d8"], s: "NIN", f: 0 },
-  "Olympique Barcelone": { c: ["#ffffff", "#3fae4a"], k: "manches", s: "BAR", fam: "clair", f: -1, j: ["Joan García", "Cubarsí", "Eric García", "R. de Galarreta", "", "G. Moreno", "Gordon"] },
-  "Valimches CF": { c: ["#ffffff", "#d7263d"], k: "raies", s: "VAL", fam: "clair", f: 1, j: ["Courtois", "", "", "Bellingham", "F. López", "Mikautadze", "Danjuma"] },
-  "Savidan FC": { c: ["#ffffff", "#e0342b"], k: "bande", s: "SAV", fam: "clair", f: 0 },
-  "Nasser Team": { c: ["#3557c9", "#3fae4a"], k: "manches", s: "NAS", fam: "bleu", f: 0 },
-  "Kakao FC": { c: ["#2f6fe0", "#1d3d8f"], k: "raies", s: "KAK", fam: "bleu", f: 3 },
-  "Atlético Jaireone": { c: ["#e0342b", "#ffffff"], k: "raies", s: "JAI", fam: "rouge", f: 1 },
-  "FC Catalonia": { c: ["#2b45c2", "#3fae4a"], k: "bande", s: "CAT", fam: "bleu", f: -1 }
+  "Olympique Barcelone": { c: ["#5e2ca5", "#d9b44a"], k: "fondu", s: "BAR", fam: "violet", f: -1, m: { a: "#17121f", b: "#6a34b8", col: "#d9b44a", sh: "#5e2ca5", so: "#5e2ca5", re: "#d9b44a", num: "#f0cf6a" }, j: ["Joan García", "Cubarsí", "Eric García", "R. de Galarreta", "", "G. Moreno", "Gordon"] },
+  "Valimches CF": { c: ["#ffffff", "#17161c"], k: "uni", s: "VAL", fam: "clair", f: 1, l: "logos/valimches.png", m: { col: "#f27814", sh: "#17161c", so: "#17161c", re: "#f27814" }, j: ["Courtois", "", "", "Bellingham", "F. López", "Mikautadze", "Danjuma"] },
+  "Savidan FC": { c: ["#ffffff", "#ce141e"], k: "uni", s: "SAV", fam: "clair", f: 0, l: "logos/savidan.png", m: { col: "#ce141e", sh: "#ce141e", so: "#ffffff", re: "#ce141e" } },
+  "Nasser Team": { c: ["#c8182a", "#1d3f9c"], k: "uni", s: "NAS", fam: "rouge", f: 0, l: "logos/nasser.png", m: { col: "#1d3f9c", sh: "#1d3f9c", so: "#1d3f9c", re: "#1d3f9c" } },
+  "Kakao FC": { c: ["#e11b28", "#17161c"], k: "uni", s: "KAK", fam: "rouge", f: 3, l: "logos/kakao.png", m: { col: "#17161c", sh: "#17161c", so: "#17161c", re: "#17161c" } },
+  "Atlético Jaireone": { c: ["#d81f2b", "#ffffff"], k: "raies", s: "JAI", fam: "rouge", f: 1, l: "logos/jaireone.png", m: { col: "#1b2a63", sh: "#1b2a63", so: "#1b2a63", re: "#1b2a63" } },
+  "FC Catalonia": { c: ["#a3123f", "#1f45a8"], k: "raies", s: "CAT", fam: "bleu", f: -1, m: { col: "#0f1c4a", sh: "#14245e", so: "#14245e", re: "#0f1c4a" } }
 };
 const ADV = ["Olympique Barcelone", "Valimches CF", "Savidan FC", "Nasser Team", "Kakao FC", "Atlético Jaireone", "FC Catalonia"];
 /* journée, adversaire, à domicile, date */
@@ -108,6 +109,7 @@ const FT = '"Barlow Condensed",sans-serif';
 function maillot(c, k, w, h) { /* motif dans le rectangle déjà découpé */
   c.fillStyle = k.a; c.fillRect(-w / 2, 0, w, h); c.fillStyle = k.b;
   if (k.k === "raies") { const e = w / 5; c.fillRect(-w / 2 + e, 0, e, h); c.fillRect(-w / 2 + e * 3, 0, e, h); }
+  if (k.k === "fondu") { const g = c.createLinearGradient(0, h * .25, 0, h); g.addColorStop(0, k.a); g.addColorStop(1, k.b); c.fillStyle = g; c.fillRect(-w / 2, 0, w, h); }
   if (k.k === "fines") { c.globalAlpha = .6; for (let x = -w * .3; x < w / 2; x += w * .3) c.fillRect(x - .3, 0, .6, h); c.globalAlpha = 1; }
   if (k.k === "bande") { c.beginPath(); c.moveTo(-w / 2, 1); c.lineTo(-w / 2 + w * .35, 0); c.lineTo(w / 2, h - 1); c.lineTo(w / 2 - w * .35, h); c.fill(); }
 }
@@ -163,7 +165,7 @@ function joueur(c, p, k, look) {
   c.fillStyle = k.sh; c.beginPath(); c.roundRect(-6.2, -16, 12.4, 6.5, 2); c.fill();
   const bras = () => { for (const q of [-1, 1]) { const w = -s * q, up = joie || p.dive > 0, ex = q * (up ? 9 : 9.4) + p.fx * w * 3, ey = up ? -36 : -16 + w * 3.4 * (p.fy || .5); c.strokeStyle = peau; c.lineWidth = 2.9; c.beginPath(); c.moveTo(q * 6.6, -25.5); c.lineTo(ex, ey); c.stroke(); const f = q * (p.fy > 0 ? 1 : -1), pt = i => [q * 6.4 + (ex - q * 6.4) * i, -25.8 + (ey + 25.8) * i], tr = (a, b, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = "butt"; c.beginPath(); c.moveTo(...pt(a)); c.lineTo(...pt(b)); c.stroke(); c.lineCap = "round"; };
       if (look.ta && (look.ta === 2 || look.ta === f)) { tr(.6, .72, 2.9, "rgba(25,30,45,.55)"); tr(.8, .94, 2.9, "rgba(25,30,45,.5)"); }
-      const long = k === KITS.gardien || k === KITS.gardienAdv, m = long ? .82 : .44; c.strokeStyle = k.k === "manches" ? k.b : k.a; c.lineWidth = 4.2; c.beginPath(); c.moveTo(...pt(0)); c.lineTo(...pt(m)); c.stroke(); if (long) { c.fillStyle = "#1c2233"; c.beginPath(); c.arc(...pt(1), 2.1, 0, 7); c.fill(); } else if (!p.t) tr(m + .06, m + .15, 4.2, k.col); if (look.cap && f === 1) tr(.12, .4, 4.5, "#ffd23d"); } };
+      const long = k === KITS.gardien || k === KITS.gardienAdv, m = long ? .82 : .44; c.strokeStyle = k.k === "manches" ? k.b : k.a; c.lineWidth = 4.2; c.beginPath(); c.moveTo(...pt(0)); c.lineTo(...pt(m)); c.stroke(); if (long) { c.fillStyle = "#1c2233"; c.beginPath(); c.arc(...pt(1), 2.1, 0, 7); c.fill(); } else if (!p.t || k.re) tr(m + .06, m + .15, 4.2, k.re || k.col); if (look.cap && f === 1) tr(.12, .4, 4.5, "#ffd23d"); } };
   if (p.fy > 0) bras();
   c.save(); c.beginPath(); c.roundRect(-7.2, -29, 14.4, 15, 4); c.clip(); c.translate(0, -29); maillot(c, k, 14.4, 15); c.fillStyle = "rgba(0,0,0,.13)"; c.fillRect(3.6, 0, 4, 15); c.restore();
   if (p.fy <= 0) bras();
@@ -232,16 +234,17 @@ function equipeAdv(nom, form) {
   looks[1] = nums.map(() => { const sk = PEAU[Math.floor(r() ** 1.4 * 4)], o = COIFFES[Math.floor(r() * 7)], h = sk === PEAU[3] ? 0 : Math.floor(r() * 5); return { ...o, sk, hc: ["#17110d", "#2a1a10", "#4a2f1c", "#6d4a2c", "#c79a55"][h], me: ["#392b24", "#4c3324", "#70492e", "#96683f", "#e6c283"][h], ba: ["", "b", "s", "", "m"][Math.floor(r() * 5)] }; });
   const ro = ["G", ...FORMATIONS[form].map(f => f[0])]; return nums.map((n, i) => { const g = { G: [62, 30, 64, 77], D: [76, 54, 68, 75], M: [80, 73, 79, 63], A: [87, 81, 74, 42] }[ro[i]].map(v); return { n, nom: c.j && c.j[i] || `N° ${n}`, vit: g[0], tir: g[1], pas: g[2], def: g[3] }; });
 }
+const sombre = f => f === "bleu" || f === "violet"; /* deux maillots sombres se confondent sur la pelouse */
 function choixKits(nom) {
-  const c = CLUBS[nom]; let k = E.kit === "auto" ? (c.fam === "bleu" ? "exterieur" : "domicile") : E.kit, a = { a: c.c[0], b: c.c[1], k: c.k, col: c.c[1], fam: c.fam }; const f = KITS[k].fam;
-  if (f === c.fam || f === "violet" && c.fam === "bleu" || f === "violet" && c.fam === "rouge") a = f === "clair" ? { a: c.c[1], b: "#fff", k: "manches", col: "#fff", fam: "x" } : { a: "#fff", b: c.c[0] === "#ffffff" ? c.c[1] : c.c[0], k: "manches", col: c.c[0], fam: "clair" };
-  a.sh = a.a === "#ffffff" || a.a === "#fff" ? (a.b === "#ffffff" ? "#ddd" : a.b) : a.a; a.so = a.a; a.num = a.a === "#ffffff" || a.a === "#fff" ? "#14204a" : "#fff"; return [KITS[k], a];
+  const c = CLUBS[nom]; let k = E.kit === "auto" ? (sombre(c.fam) ? "exterieur" : "domicile") : E.kit, a = { a: c.c[0], b: c.c[1], k: c.k, col: c.c[1], fam: c.fam }; const f = KITS[k].fam;
+  const change = f === c.fam || sombre(f) && sombre(c.fam); if (change) a = f === "clair" ? { a: c.c[1], b: "#fff", k: "manches", col: "#fff", fam: "x" } : { a: "#fff", b: c.c[0] === "#ffffff" ? c.c[1] : c.c[0], k: "manches", col: c.c[0], fam: "clair" };
+  a.sh = a.a === "#ffffff" || a.a === "#fff" ? (a.b === "#ffffff" ? "#ddd" : a.b) : a.a; a.so = a.a; a.num = a.a === "#ffffff" || a.a === "#fff" ? "#14204a" : "#fff"; return [KITS[k], change ? a : { ...a, ...c.m }];
 }
 function lance(nom, dom, jour) {
   info = { adv: nom, dom, jour }; kits = choixKits(nom); looks = [E.xi.map(n => LOOK[n]), []]; Son.go(); Son.musique("TERRAIN", true);
   const forms = Object.keys(FORMATIONS), fa = forms[Math.floor(alea(nom + "f")() * forms.length)];
   M = new Match({ nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n] })), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, on: evt });
-  ryt = E.ry; $("hA").textContent = CLUBS[nom].s; $("c0").style.background = kits[0].k === "fines" ? kits[0].a : kits[0].k === "raies" ? kits[0].b : kits[0].a; $("c1").style.background = kits[1].a; conf = []; trace = []; exc = 0; cam = { x: CX, y: H / 2 }; $("ov").hidden = true; $("goal").hidden = true; $("cut").hidden = true; spec = false; pauseOn = false; hud();
+  ryt = E.ry; $("hA").textContent = CLUBS[nom].s; $("c0").style.background = kits[0].k === "fines" ? kits[0].a : kits[0].k === "raies" ? kits[0].b : kits[0].a; $("c1").style.background = kits[1].k === "fondu" ? kits[1].b : kits[1].a; conf = []; trace = []; exc = 0; cam = { x: CX, y: H / 2 }; $("ov").hidden = true; $("goal").hidden = true; $("cut").hidden = true; spec = false; pauseOn = false; hud();
   va("match"); V.mx = 0; taille(); dit(dom ? "Google Izy Park" : `En déplacement chez ${nom}`); if (!loopOn) { loopOn = true; avant = performance.now(); requestAnimationFrame(boucle); }
   if (!E.vu) aide(true);
 }
@@ -263,11 +266,11 @@ function pause() {
   ov(`<h2 class="gt">Pause</h2><button class="cta" id="oA" type="button">Reprendre</button><button class="alt" id="oB" type="button">Commandes</button><button class="alt" id="oC" type="button"></button><button class="alt" id="oE" type="button"></button><button class="alt" id="oD" type="button">Quitter le match</button><p class="mute">${info.jour ? "Un match de championnat quitté n'est pas enregistré, il reste à jouer." : ""}</p>`);
   clic("oA", reprend); clic("oB", () => aide(false)); const t = () => { $("oC").textContent = `Musique : ${E.mus ? "activée" : "coupée"}`; $("oE").textContent = `Bruitages : ${E.bru ? "activés" : "coupés"}`; }; t(); clic("oC", () => { E.mus = !E.mus; reglage(); t(); }); clic("oE", () => { E.bru = !E.bru; reglage(); t(); }); clic("oD", () => { M = null; va("accueil"); });
 }
-const bd = n => n === "Nini FC" ? '<span class="bd n"></span>' : `<span class="bd" style="background:linear-gradient(90deg,${CLUBS[n].c[0]} 50%,${CLUBS[n].c[1]} 50%)"></span>`;
+const bd = n => n === "Nini FC" ? '<span class="bd n"></span>' : CLUBS[n].l ? `<span class="bd l" style="background-image:url(${CLUBS[n].l})"></span>` : `<span class="bd" style="background:linear-gradient(90deg,${CLUBS[n].c[0]} 50%,${CLUBS[n].c[1]} 50%)"></span>`;
 function bilan() {
   const b = t => M.buts.filter(x => x.t === t).map(x => `<div>${x.nom}${x.own ? " (csc)" : ""} <b>${x.m}'</b></div>`).join(""), po = Math.round(M.st.poss[0] / (M.st.poss[0] + M.st.poss[1]) * 100);
   const l = (n, x, y, u = "") => `<b>${x}${u}</b><span>${n}</span><b>${y}${u}</b><i>${Array.from({ length: 20 }, (_, i) => `<u class="${i < Math.round((x + y ? x / (x + y) : .5) * 20) ? "o" : ""}"></u>`).join("")}</i>`;
-  return `<div class="fs"><div>${blason("Nini FC")}<span>Nini FC</span></div><b>${M.score[0]} - ${M.score[1]}</b><div>${blason(info.adv)}<span>${info.adv}</span></div></div>${M.buts.length ? `<div class="bt"><div>${b(0)}</div><div>${b(1)}</div></div>` : ""}<div class="sr">${l("Possession", po, 100 - po, "%")}${l("Tirs", ...M.st.tirs)}${l("Tirs cadrés", ...M.st.cadres)}</div>`;
+  return `<div class="fs"><div>${blason("Nini FC")}<span>Nini FC</span></div><b${M.score[0] > 9 || M.score[1] > 9 ? ' class="gd"' : ""}>${M.score[0]} - ${M.score[1]}</b><div>${blason(info.adv)}<span>${info.adv}</span></div></div>${M.buts.length ? `<div class="bt"><div>${b(0)}</div><div>${b(1)}</div></div>` : ""}<div class="sr">${l("Possession", po, 100 - po, "%")}${l("Tirs", ...M.st.tirs)}${l("Tirs cadrés", ...M.st.cadres)}</div>`;
 }
 function mitemps() { ov(`<h2 class="gt">Mi-temps</h2>${bilan()}<button class="cta" id="oA" type="button">Seconde période</button>`); clic("oA", () => { reprend(); M.second(); Son.vitesse(1.0595); }); }
 const poisson = l => { let k = 0, p = Math.exp(-l), s = 1; for (;;) { s *= Math.random(); if (s < p || k > 7) return k; k++; } };
@@ -381,10 +384,11 @@ function ouvre(k) {
 }
 $("chX").onclick = () => $("choix").close(); $("choix").addEventListener("click", e => { if (e.target === $("choix")) $("choix").close(); });
 document.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => ouvre(b.dataset.ch));
-const suivant = () => CAL[E.s.jour - 1], rival = () => E.mode === "amical" ? E.am : suivant() ? ADV[suivant()[1]] : E.am, kitAuto = () => CLUBS[rival()].fam === "bleu" ? "exterieur" : "domicile";
+const suivant = () => CAL[E.s.jour - 1], rival = () => E.mode === "amical" ? E.am : suivant() ? ADV[suivant()[1]] : E.am, kitAuto = () => sombre(CLUBS[rival()].fam) ? "exterieur" : "domicile";
 /* blason d'un club en pixels : même forme que les petits, à la taille de l'écusson de Nini FC */
 function blason(n) {
   if (n === "Nini FC") return '<img class="bl" src="ecusson-px.png" alt="">';
+  if (CLUBS[n].l) return `<img class="bl" src="${CLUBS[n].l}" alt="">`;
   const c = document.createElement("canvas"), x = c.getContext("2d"), [g, d] = CLUBS[n].c; c.width = 23; c.height = 29;
   const l = y => y < 1 ? 7 : y < 2 ? 9 : y < 3 ? 10 : y < 16 ? 11 : Math.round(11 - ((y - 15) / 13) ** 1.5 * 10);
   for (let y = 0; y < 29; y++) for (let i = -l(y); i <= l(y); i++) {
