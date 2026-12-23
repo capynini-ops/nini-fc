@@ -121,6 +121,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
 #accueil .lig::after{border:0;transform:none;width:10px;height:14px;background:#8fb0ff;clip-path:polygon(0 0,40% 0,40% 14%,70% 14%,70% 36%,100% 36%,100% 64%,70% 64%,70% 86%,40% 86%,40% 100%,0 100%)}
 #accueil #clubs{gap:12px;padding:4px}#accueil #clubs button{border-radius:0;border:0;font-size:23px;line-height:.95;background:#0a1a45;padding:9px 8px}
 #accueil #clubs button[aria-pressed=true]{background:#2350d8;box-shadow:0 -4px #fff,0 4px #fff,-4px 0 #fff,4px 0 #fff}
+/* écran titre */
+#intro{position:fixed;inset:0;z-index:40;width:100%;padding:0;border:0;border-radius:0;background:#030a20;color:#fff;overflow:hidden;cursor:pointer;font:400 30px/1 "Jersey 10","Barlow Condensed",Impact,sans-serif;-webkit-font-smoothing:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#intro[hidden]{display:none}#intro.fin{background:none;pointer-events:none}#intro.fin .it,#intro.fin b{visibility:hidden}
+#ic{position:absolute;left:0;top:0;image-rendering:pixelated}
+#intro .it{position:absolute;left:0;right:0;font-size:116px;line-height:.72;letter-spacing:2px}#intro .it span{display:block;text-shadow:4px 0 #2350d8,-4px 0 #2350d8,0 -4px #2350d8,0 4px #2350d8,4px 4px #2350d8,-4px 4px #2350d8,4px -4px #2350d8,-4px -4px #2350d8,0 8px #0f2659,4px 8px #0f2659,-4px 8px #0f2659,0 12px #0f2659,4px 12px #0f2659,-4px 12px #0f2659}
+#intro .it small{display:table;margin:22px auto 0;font-size:30px;line-height:1;background:#ffd23d;color:#0b1f4d;padding:3px 16px 5px;letter-spacing:0}
+#iv{position:absolute;left:0;right:0;font-weight:400;font-size:32px;color:#fff;animation:clignote 1s steps(1) 5}#intro.go #iv{visibility:hidden}@keyframes clignote{65%{opacity:0}}
+#intro:focus-visible{outline:0}#intro:focus-visible #iv{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
 .retour{margin:30px 4px 0;text-align:center}.retour a{color:#8fb0ff;font-size:25px;display:inline-block;padding:10px;text-underline-offset:4px}.retour a:hover{color:#fff}
 /* feuille de choix */
 #choix{border-radius:0;background:#0f2659;padding:22px 18px 30px;box-shadow:0 -4px #3f74ff}
@@ -138,6 +146,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
 @media(min-width:1500px) and (min-height:860px){#accueil{--s:4}}
 @media(min-width:2200px) and (min-height:1250px){#accueil{--s:6}}
 </style>
+<button id="intro" type="button"><canvas id="ic" aria-hidden="true"></canvas><span class="it"><span>Nini FC</span><small>Le jeu</small></span><b id="iv">Touchez pour commencer</b></button>
 <section id="accueil">
   <figure id="sc"><canvas id="scn" width="400" height="212" role="img" aria-label="Le Google Izy Park en pixel art, un soir de match, avec des supporters de Nini FC devant"></canvas><button id="anim" type="button"></button><button id="son" type="button" aria-haspopup="dialog">Son activé</button></figure>
   <div class="hm">

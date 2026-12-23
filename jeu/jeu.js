@@ -68,7 +68,7 @@ const KITS = {
 /* ---------- Sauvegarde ---------- */
 const CLE = "ninifc-jeu";
 const neuve = () => ({ dep: 1, jour: 1, cl: Object.fromEntries(Object.keys(CLUBS).map(n => [n, [0, 0, 0]])), res: {}, but: {} });
-let E = { s: neuve(), xi: [1, 12, 15, 10, 7, 9, 18], form: "2-2-2", niv: "normal", mi: 90, ry: .75, mode: "saison", am: "Valimches CF", kit: "auto", mus: true, bru: true, vu: false };
+let E = { s: neuve(), xi: [1, 12, 15, 10, 7, 9, 18], form: "2-2-2", niv: "normal", mi: 90, ry: .75, mode: "saison", am: "Valimches CF", kit: "auto", mus: true, bru: true, vu: false, adv4: {} };
 try { E = { ...E, ...JSON.parse(localStorage.getItem(CLE) || "{}") }; } catch {}
 if (E.s.dep !== 1 && E.s.jour <= 3) E.s = neuve(); /* anciennes saisons lancées à la J3 : gardées si des matchs y ont été joués */
 if (E.son === false) { E.mus = E.bru = false; } delete E.son; delete E.sty; /* ancien réglage unique */
@@ -93,7 +93,7 @@ const Son = {
   },
   vers(g, v, t = .08) { if (this.c) { g.gain.cancelScheduledValues(this.c.currentTime); g.gain.setTargetAtTime(v, this.c.currentTime, t); } },
   musique(n, debut) { if (this.nom === n && !debut) return; this.veut = n; this.stop(); if (n) this.lance(); },
-  lance() { const n = this.veut; if (!this.c || !n || !this.buf[n] || !E.mus) return; this.stop(); const s = this.src = this.c.createBufferSource(), g = this.gs = this.c.createGain(); s.buffer = this.buf[n]; s.loop = true; s.loopStart = this.REPRISE[n]; s.loopEnd = s.buffer.duration; g.gain.value = this.VOL[n]; s.connect(g).connect(this.gm); s.start(); this.nom = n; this.vers(this.gd, 1, .05); },
+  lance() { const n = this.veut; if (!this.c || !n || !this.buf[n] || !E.mus) return; this.stop(); const s = this.src = this.c.createBufferSource(), g = this.gs = this.c.createGain(); s.buffer = this.buf[n]; s.loop = true; s.loopStart = this.REPRISE[n]; s.loopEnd = s.buffer.duration; g.gain.value = this.VOL[n]; s.connect(g).connect(this.gm); s.start(); this.debut = this.c.currentTime; this.nom = n; this.vers(this.gd, 1, .05); },
   stop() { if (this.src) { const s = this.src, t = this.c.currentTime; this.gs.gain.setTargetAtTime(0, t, .06); s.stop(t + .4); this.src = null; } this.nom = null; },
   baisse(b) { if (this.c) this.vers(this.gd, b ? .3 : 1, .12); }, /* menus par-dessus le match */
   vitesse(v) { if (this.src) this.src.playbackRate.setTargetAtTime(v, this.c.currentTime, .1); }, /* seconde période : un peu plus vite et un demi-ton plus haut */
@@ -223,7 +223,7 @@ function boucle(n) {
     if (M.state !== "goal") $("goal").hidden = true; if (!M.cine) $("cut").hidden = true;
     const B = M.B; exc = Math.max(0, exc - dt * (M.state === "goal" ? .12 : .8));
     comT -= dt; if (comT < 0) $("com").style.opacity = 0; if ((viseT -= dt) < 0) { viseT = .09; vise = M.owns() ? M.target() : M.state === "play" && M.B.last && M.B.last.t && M.B.o?.role !== "G" ? M.suivant() : null; hud(); $("jg").innerHTML = Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.floor(M.jauge / 10) ? "o" : ""}"></u>`).join(""); $("jg").className = M.jauge >= 100 ? "plein" : ""; $("bS").hidden = !M.peutSpecial(); }
-    const at = M.owns() || !B.o && B.last && B.last.t === 0, a = at ? "Tir" : "Tacle", b = M.owns() || at ? "Passe" : "Changer"; if ($("bT").textContent !== a) $("bT").textContent = a; $("bT").classList.toggle("pret", !at && B.o && B.o.role !== "G" && M.proche(M.ctrl)); if ($("bP").textContent !== b) $("bP").textContent = b;
+    const at = M.owns() || !B.o && B.last && B.last.t === 0, a = at ? "Tir" : "Tacle", b = M.owns() || at ? "Passe" : "Changer"; if ($("bT").textContent !== a) $("bT").textContent = a; $("bT").classList.toggle("pret", !at && B.o && B.o.role !== "G" && M.proche(M.ctrl) && !(M.abri > 0)); if ($("bP").textContent !== b) $("bP").textContent = b;
   }
   dessinePx(pauseOn ? 0 : dt);
 }
@@ -244,7 +244,7 @@ function choixKits(nom) {
 function lance(nom, dom, jour) {
   info = { adv: nom, dom, jour }; gants(nom); kits = choixKits(nom); looks = [E.xi.map(n => LOOK[n]), []]; Son.go(); Son.musique("TERRAIN", true);
   const forms = Object.keys(FORMATIONS), fa = forms[Math.floor(alea(nom + "f")() * forms.length)];
-  M = new Match({ nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n] })), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, on: evt });
+  M = new Match({ nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n] })), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, forme: (E.adv4[E.niv] || [-1])[0], on: evt });
   ryt = E.ry; $("hA").textContent = CLUBS[nom].s; $("c0").style.background = kits[0].k === "fines" ? kits[0].a : kits[0].k === "raies" ? kits[0].b : kits[0].a; $("c1").style.background = kits[1].a; conf = []; trace = []; exc = 0; cam = { x: CX, y: H / 2 }; $("ov").hidden = true; $("goal").hidden = true; $("cut").hidden = true; spec = false; pauseOn = false; hud();
   va("match"); V.mx = 0; taille(); dit(dom ? "Google Izy Park" : `En déplacement chez ${nom}`); if (!loopOn) { loopOn = true; avant = performance.now(); requestAnimationFrame(boucle); }
   if (!E.vu) aide(true);
@@ -279,7 +279,7 @@ function compte(a, b, x, y) { const c = E.s.cl; for (const [n, p, q] of [[a, x, 
 const rangs = () => Object.entries(E.s.cl).sort((a, b) => b[1][1] - a[1][1] || b[1][2] - a[1][2] || (E.s.jour > 1 && a[0] === "Nini FC" ? -1 : E.s.jour > 1 && b[0] === "Nini FC" ? 1 : a[0].localeCompare(b[0])));
 const ord = n => n === 1 ? "1er" : n + "e";
 function termine() {
-  if (!M) return; const N = M.notes(0).sort((a, b) => b.note - a.note), h = N[0], [x, y] = M.score, jour = info.jour; let autres = "";
+  if (!M) return; const N = M.notes(0).sort((a, b) => b.note - a.note), h = N[0], [x, y] = M.score, jour = info.jour; let autres = ""; { const [a, n] = E.adv4[E.niv] || [-1, 0]; E.adv4[E.niv] = [adapte(a, x - y, E.niv, n), n + 1]; garde(); } /* les adversaires s'ajustent pour le match suivant */
   if (jour) {
     for (const b of M.buts) if (!b.t && !b.own) E.s.but[b.nom] = (E.s.but[b.nom] || 0) + 1;
     compte("Nini FC", info.adv, x, y); E.s.res[jour] = info.dom ? `${x} - ${y}` : `${y} - ${x}`; const r = (jour - 1) % 7, l = [];
@@ -373,7 +373,7 @@ document.addEventListener("click", e => { const b = e.target.closest("button"); 
 /* réglages : même ligne sur l'accueil, même feuille de choix */
 const CHOIX = {
   kit: ["Maillot", [["auto", "Auto", "Selon l'adversaire"], ["domicile", "Domicile", ""], ["exterieur", "Extérieur", ""], ["third", "Third", ""]]],
-  niv: ["Niveau de l'adversaire", [["facile", "Facile", "Il court moins vite et tacle rarement."], ["normal", "Normal", "Un match équilibré."], ["expert", "Expert", "Il presse, tacle et repart vite."]]],
+  niv: ["Niveau de l'adversaire", [["facile", "Facile", "Il court moins vite et tacle rarement."], ["normal", "Normal", "Un match disputé. Les adversaires s'adaptent à vos résultats."], ["expert", "Expert", "Il presse, tacle et repart vite."]]],
   ry: ["Rythme du jeu", [[.6, "Calme", "Plus de temps pour réfléchir."], [.75, "Normal", "Le rythme conseillé."], [1, "Rapide", "Pour les réflexes rapides."]]],
   mi: ["Durée du match", [[60, "2 min", ""], [90, "3 min", ""], [150, "5 min", ""]]]
 };
@@ -460,5 +460,50 @@ function ligue() {
   ${bu.length ? `<h3>Buteurs de Nini FC</h3><div class="bus">${bu.map(([n, b]) => `<div>${tete(n)}<span>${n}</span><b>${b} but${b > 1 ? "s" : ""}</b></div>`).join("")}</div>` : ""}`;
 }
 va("accueil");
+/* ---------- Écran titre ----------
+   Les navigateurs demandent un toucher avant de jouer du son. Ce toucher lance le chant : ses cinq coups de tambour allument
+   les projecteurs, puis l'accueil s'ouvre sur « Vamos ». Si le son est déjà permis (arrivée depuis le site), tout part seul. */
+const Intro = {
+  COUPS: [.4, .8, 1.2, 1.4, 1.6], ORDRE: [1, 3, 0, 4, 2], el: $("intro"), c: $("ic").getContext("2d", { willReadFrequently: true }), touche: 0, base: 0, ne: performance.now(), der: 0, etat: 0,
+  taille() {
+    const s = this.s = +getComputedStyle($("accueil")).getPropertyValue("--s") || 2, w = this.w = Math.ceil(innerWidth / s), h = this.h = Math.ceil(innerHeight / s), cv = $("ic"), x0 = this.x0 = Math.round(w / 2 - 200), y0 = this.y0 = Math.round((h - 212) * (h > 260 ? .4 : .5));
+    cv.width = w; cv.height = h; cv.style.width = w * s + "px"; cv.style.height = h * s + "px"; const t = Math.min((y0 + 156) * s, innerHeight - 232); this.el.querySelector(".it").style.top = t + "px"; $("iv").style.top = Math.min(t + 190, innerHeight - 58) + "px";
+    this.lum = Scene.LAMPES.map(([a, b]) => { const l = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = y - y0 - b, d = Math.hypot(x - x0 - a, v * .8); l[y * w + x] = d < 9 ? 1 : v > -6 ? .62 * Math.exp(-d / 62) : .3 * Math.exp(-d / 18); } return l; }); this.der = 0;
+  },
+  /* secondes écoulées depuis le début du chant ; sans musique, depuis le toucher */
+  temps(n) {
+    const c = Son.c; if (E.mus && c && c.state === "running" && Son.src && Son.nom === "VAMOS" && !this.base) return c.currentTime - Son.debut - (c.outputLatency || 0);
+    if (!this.touche) return -1; if (!this.base && (!E.mus || n - this.touche > 1500)) this.base = n; return this.base ? (n - this.base) / 1000 : -1;
+  },
+  stade(t, n) {
+    const { c, w, h, x0, y0 } = this, src = $("scn"), plein = t >= 1.95; c.fillStyle = "#030a20"; c.fillRect(0, 0, w, h); c.fillStyle = "#061130"; c.fillRect(0, y0 + 212, w, h); if (!Scene.fond.complete) return;
+    for (let i = 0; i < 40; i++) { c.fillStyle = i % 4 ? "#38508f" : "#d3e1ff"; c.fillRect((i * 67 + 13) % w, (i * 41) % Math.max(1, y0), 1, 1); }
+    /* le décor, prolongé en miroir en haut des arbres et sur les côtés */
+    const bord = (x, m) => { c.save(); c.translate(x, y0); c.scale(m, 1); c.drawImage(src, 0, 0); c.restore(); }; if (x0 > 0) { bord(x0, -1); bord(x0 + 800, -1); } c.save(); c.translate(x0, y0); c.scale(1, -1); c.drawImage(src, 0, 0, 148, 34, 0, 0, 148, 34); c.drawImage(src, 252, 0, 148, 34, 252, 0, 148, 34); c.restore(); c.drawImage(src, x0, y0);
+    if (plein) return; const D = c.getImageData(0, 0, w, h), d = D.data, k = this.ORDRE.map((_, i) => this.ORDRE.indexOf(i)).map(j => t - this.COUPS[j]), f = k.map(u => u < 0 ? 0 : u > .13 ? 1 : [1, .3, 1, .6][Math.floor(u * 30)] ?? 1), g = f.some(u => u);
+    for (let y = 0, p = 0; y < h; y++) for (let x = 0; x < w; x++, p++) { let l = .2; if (y > y0 + 61 && y < y0 + 75 && x > x0 + 155 && x < x0 + 245) l = .9; else if (g) for (let i = 0; i < 5; i++) if (f[i]) l += f[i] * this.lum[i][p]; const m = Math.min(1, Math.floor(l * 6 + (Px.BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16) / 6), q = p * 4; d[q] = d[q] * m + 2 * (1 - m); d[q + 1] = d[q + 1] * m + 6 * (1 - m); d[q + 2] = d[q + 2] * m + 20 * (1 - m); }
+    c.putImageData(D, 0, 0); c.fillStyle = "#fff"; k.forEach((u, i) => { const j = Math.floor(u * 30); if (j < 0 || j > 4) return; const [a, b] = Scene.LAMPES[i], l = [26, 20, 14, 8, 4][j]; c.fillRect(x0 + a - l, y0 + b, l * 2 + 1, 1); c.fillRect(x0 + a, y0 + b - Math.round(l * .7), 1, Math.round(l * 1.4) + 1); c.fillRect(x0 + a - 3, y0 + b - 3, 7, 7); });
+  },
+  /* lamelles bleues et jaunes, comme un changement d'écran */
+  volet(u) { const { c, w, h } = this, p = u < 1 ? u : 2 - u, H = Math.ceil(h / 12); if (u >= 1) c.clearRect(0, 0, w, h); for (let i = 0; i < 12; i++) { const l = Math.round(w * Math.max(0, Math.min(1, p * 1.5 - i / 24))); c.fillStyle = i % 3 ? "#2350d8" : "#ffd23d"; c.fillRect(u < 1 ? 0 : w - l, i * H, l, H); } },
+  image(n) {
+    if (this.etat === 2) return; requestAnimationFrame(x => this.image(x)); if (n - this.der < 32) return; const t = this.temps(n);
+    if (!this.etat) {
+      if (t < 0) { if (n - this.der > 125 && (n - this.ne < 5000 || !this.der)) { this.der = n; this.stade(-1); } return; }
+      if (!this.el.classList.contains("go")) { this.el.classList.add("go"); Scene.saut = Scene.saut.length ? Scene.saut : []; } if (t >= 1.95 && !this.fete) { this.fete = 1; Scene.saut = Array.from({ length: 13 }, (_, i) => Scene.t + .75 + i % 4 * .03); }
+      this.der = n; this.stade(t); if (t >= 2.4) this.sort(n); return;
+    }
+    this.der = n; const u = (n - this.depart) / 140; if (u >= 1) this.el.classList.add("fin"); if (u >= 2) return this.fin(); if (u < 1) this.stade(9); this.volet(u);
+  },
+  sort(n) { this.etat = 1; this.depart = n; },
+  fin() { this.etat = 2; this.el.hidden = true; $("accueil").inert = false; $("jouer").focus({ preventScroll: true }); },
+  ouvre() {
+    if (!fin) $("iv").textContent = "Touchez pour commencer"; else $("iv").textContent = "Cliquez pour commencer"; $("accueil").inert = true; this.taille(); addEventListener("resize", () => this.etat < 2 && this.taille());
+    this.el.onclick = () => { const n = performance.now(); if (calme) return this.fin(); if (this.touche || this.el.classList.contains("go")) { if (!this.etat) this.sort(n); return; } this.touche = n; };
+    addEventListener("keydown", e => { if (this.etat < 2 && document.activeElement !== this.el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); this.el.click(); } });
+    if (calme) { const d = () => this.stade(9); d(); for (const i of [Scene.fond, Scene.foule]) i.addEventListener("load", d); } else requestAnimationFrame(x => this.image(x));
+  }
+};
+Intro.ouvre();
 /* musique dès l'ouverture si le navigateur l'autorise (arrivée depuis le site), sinon au premier toucher */
 if (E.mus && !document.hidden) Son.go();
