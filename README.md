@@ -6,6 +6,17 @@ Site statique en une page : ouvrir `index.html` dans un navigateur, ou le servir
 
 Rubriques : accueil, effectif, calendrier, boutique, actualités et page du club (Google Izy Park).
 
+## Le jeu
+
+`jeu/` contient le jeu de foot en pixel art, servi à l'adresse `/jeu/`. Aucune dépendance ni étape de compilation :
+
+- `moteur.js` : règles, physique du ballon et comportement des joueurs ;
+- `jeu.js` : effectif, menus, saison et commandes ;
+- `pixel.js` : dessin du match ;
+- `musique.js` : musiques et bruitages 8 bits, calculés par le code.
+
+La saison et les réglages sont enregistrés dans le navigateur du joueur. Le jeu doit être ouvert par un serveur (pas en double-cliquant sur le fichier) pour que la musique soit calculée en arrière-plan.
+
 ## Déploiement sur Vercel
 
 Vercel lance `node scripts/build.mjs` (voir `vercel.json`) et sert le dossier `dist/`.

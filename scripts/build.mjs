@@ -77,4 +77,8 @@ ${tags({ title, desc: excerpt(body), img: ogImg(imgs && imgs[0]), url: SITE + "/
 const home = tags({ title: "Nini FC, site officiel", desc: "Effectif, calendrier, billetterie, boutique et actualités du Nini Football Club.", img: ogImg("supporters.jpg"), url: SITE + "/", type: "website" });
 fs.writeFileSync(path.join(dist, "index.html"), html.replace("<!-- OG -->", home));
 
+// Aperçu du jeu
+const jeu = path.join(dist, "jeu", "index.html");
+fs.writeFileSync(jeu, fs.readFileSync(jeu, "utf8").replace("<!-- OG -->", tags({ title: "Nini FC, le jeu", desc: "Le jeu de foot en pixel art de Nini FC : une saison de 14 journées ou un match amical, au doigt ou au clavier.", img: ogImg("jeu.jpg"), url: SITE + "/jeu/", type: "website" })));
+
 console.log(`dist/ prêt : ${n} pages de partage, adresse du site : ${SITE || "(non définie)"}`);
