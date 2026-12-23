@@ -78,16 +78,16 @@ const J = n => EFF.find(p => p.n === n);
 /* ---------- Son ---------- */
 /* musiques et bruitages 8 bits : la composition est dans musique.js, ici on les joue */
 const Son = {
-  c: null, buf: {}, fx: {}, src: null, nom: null, veut: null, REPRISE: { TERRAIN: 6, SOIREE: 4 * 16 * 60 / 124 / 4 }, VOL: { TERRAIN: .42, SOIREE: .4 },
+  c: null, buf: {}, fx: {}, src: null, nom: null, veut: null, REPRISE: { TERRAIN: 6, VAMOS: 2 }, VOL: { TERRAIN: .42, VAMOS: .4 },
   prepare() { /* calcul des deux thèmes dès l'ouverture, hors du fil principal */
     const recu = o => { this.brut = { ...this.brut, [o.nom]: o }; this.monte(o.nom); }, ici = n => setTimeout(() => { const o = Puce.morceau(Puce[n]); recu({ nom: n, L: o.L, R: o.R }); }, 50);
-    const L = ["SOIREE", "TERRAIN"]; try { const w = new Worker("musique.js"); let n = 0; w.onmessage = e => { recu(e.data); if (++n === 2) w.terminate(); }; w.onerror = () => { w.terminate(); L.forEach(x => (this.brut || {})[x] || ici(x)); }; L.forEach(x => w.postMessage(x)); } catch { L.forEach(ici); }
+    const L = ["VAMOS", "TERRAIN"]; try { const w = new Worker("musique.js"); let n = 0; w.onmessage = e => { recu(e.data); if (++n === 2) w.terminate(); }; w.onerror = () => { w.terminate(); L.forEach(x => (this.brut || {})[x] || ici(x)); }; L.forEach(x => w.postMessage(x)); } catch { L.forEach(ici); }
   },
   tampon(o) { const b = this.c.createBuffer(2, o.L.length, Puce.SR); b.getChannelData(0).set(o.L); b.getChannelData(1).set(o.R); return b; },
   monte(n) { if (!this.c || !this.brut || !this.brut[n] || this.buf[n]) return; this.buf[n] = this.tampon(this.brut[n]); this.brut[n] = { fait: 1 }; if (this.veut === n) this.lance(); },
   go() { /* à appeler depuis un geste : les navigateurs l'exigent */
     if (!E.mus && !E.bru) return; try {
-      if (!this.c) { const c = this.c = new (window.AudioContext || window.webkitAudioContext)(); this.gm = c.createGain(); this.gd = c.createGain(); this.gb = c.createGain(); this.gm.connect(this.gd).connect(c.destination); this.gb.connect(c.destination); this.gm.gain.value = E.mus ? 1 : 0; this.gb.gain.value = E.bru ? .75 : 0; for (const n of ["SOIREE", "TERRAIN"]) this.monte(n); }
+      if (!this.c) { const c = this.c = new (window.AudioContext || window.webkitAudioContext)(); this.gm = c.createGain(); this.gd = c.createGain(); this.gb = c.createGain(); this.gm.connect(this.gd).connect(c.destination); this.gb.connect(c.destination); this.gm.gain.value = E.mus ? 1 : 0; this.gb.gain.value = E.bru ? .75 : 0; for (const n of ["VAMOS", "TERRAIN"]) this.monte(n); }
       if (this.c.state !== "running") this.c.resume(); if (this.veut && !this.src) this.lance();
     } catch {}
   },
@@ -359,7 +359,7 @@ $("anim").hidden = calme; $("anim").onclick = () => { E.fixe = !E.fixe; garde();
 if (window.IntersectionObserver) { const vis = new IntersectionObserver(e => { Scene.vue = e[e.length - 1].isIntersecting; }); vis.observe($("sc")); }
 
 /* ---------- Écrans ---------- */
-function va(v) { if (v !== "match") Son.musique("SOIREE"); for (const s of ["accueil", "compo", "ligue", "match"]) $(s).hidden = s !== v; scrollTo(0, 0); ({ accueil, compo, ligue }[v] || (() => {}))(); }
+function va(v) { if (v !== "match") Son.musique("VAMOS"); for (const s of ["accueil", "compo", "ligue", "match"]) $(s).hidden = s !== v; scrollTo(0, 0); ({ accueil, compo, ligue }[v] || (() => {}))(); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) va(b.dataset.go); });
 function seg(id, opts, val, f) { const r = $(id); r.innerHTML = opts.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v == val}">${l}</button>`).join(""); r.onclick = e => { const b = e.target.closest("button"); if (!b) return; for (const x of r.children) x.setAttribute("aria-pressed", x === b); f(b.dataset.v); garde(); }; }
 /* bouton Son : une feuille avec deux interrupteurs */
@@ -460,3 +460,5 @@ function ligue() {
   ${bu.length ? `<h3>Buteurs de Nini FC</h3><div class="bus">${bu.map(([n, b]) => `<div>${tete(n)}<span>${n}</span><b>${b} but${b > 1 ? "s" : ""}</b></div>`).join("")}</div>` : ""}`;
 }
 va("accueil");
+/* musique dès l'ouverture si le navigateur l'autorise (arrivée depuis le site), sinon au premier toucher */
+if (E.mus && !document.hidden) Son.go();

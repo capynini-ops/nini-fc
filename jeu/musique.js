@@ -31,6 +31,7 @@ const Puce = (() => {
 
   /* ---------- Séquenceur : chaque section = accords (un par mesure) + chant ---------- */
   function morceau(m, { ton = 0, bpm = m.bpm } = {}) {
+    if (m.rendu) return m.rendu();
     const st = 60 / bpm / 4, bars = m.plan.reduce((a, s) => a + m.sections[s].acc.length, 0), o = piste(bars * 16 * st); let b0 = 0; graine = 7;
     m.plan.forEach((nom, si) => {
       const s = m.sections[nom], ac = s.acc.map(accord), T = (b, x) => (b0 + b) * 16 * st + x * st + (m.swing && x % 2 ? st * m.swing : 0);
@@ -72,7 +73,7 @@ const Puce = (() => {
       refrain: { acc: ["F", "G", "Em", "Am", "F", "G", "C", "E", "F", "G", "Em", "Am", "Dm", "E", "Am", "Am"], arp: [1, 0, 1, 1], tierce: true, v: .18, chant: ["C6:6 B5:2 A5:4 F5:4", "B5:6 A5:2 G5:4 D5:4", "G5:3 G5:3 G5:2 B5:4 G5:4", "A5:10 r:2 E5:2 G5:2", "A5:3 A5:3 A5:2 C6:4 A5:4", "B5:3 B5:3 B5:2 D6:4 B5:4", "C6:12 r:4", "B5:4 G#5:4 E5:4 r:4", "C6:6 B5:2 A5:4 F5:4", "B5:6 A5:2 G5:4 D5:4", "G5:3 G5:3 G5:2 B5:4 G5:4", "A5:6 B5:2 C6:4 E6:4", "D6:6 C6:2 A5:4 F5:4", "E5:2 G#5:2 B5:4 E6:4 D6:4", "C6:3 B5:3 A5:10", "r:4 A5:2 r:2 A5:2 r:2 A5:2 r:2"] }
     }
   };
-  /* B : plus posée et groovy, en mi mineur */
+  /* B : plus posée et groovy, en mi mineur ; ancienne musique d'accueil, gardée en réserve */
   const SOIREE = {
     bpm: 124, swing: .12, plan: ["intro", "theme", "theme", "pont", "theme"], basse: [[0, "r", 3], [3, "r", 1], [6, "o", 1], [7, "r", 2], [10, "q", 2], [12, "o", 1], [14, "q", 1], [15, "r", 1]],
     batterie: { g: "x..x......x.....", c: "....x..o.o..x...", h: "x.xxx.x.x.xxx.o." }, roulement: { g: "x..x......x.....", c: "....x..o.x.xx.xx", h: "x.xxx.x.x......." },
@@ -82,6 +83,32 @@ const Puce = (() => {
       pont: { acc: ["Am7", "Bm7", "CM7", "D", "Am7", "B", "Em", "B7"], arp: [1, 0, 1, 0], duty: .5, v: .15, tierce: true, chant: ["C5:4 E5:4 A5:6 G5:2", "F#5:4 D5:4 B4:8", "E5:3 E5:3 G5:2 B5:4 G5:4", "A5:6 F#5:2 D5:4 r:4", "C5:4 E5:4 A5:4 C6:4", "B5:6 A5:2 F#5:4 D#5:4", "E5:3 G5:3 B5:10", "r:8 B4:2 D#5:2 F#5:2 A5:2"] }
     }
   };
+  /* ---------- « Vamos, Nini FC » : le chant du club, relevé sur son enregistrement ----------
+     150 à la noire, un pas = 0,1 s. Notes : hauteur:durée, r pour un silence. La boucle reprend au pas 20, après les cinq coups de tambour. */
+  const VAMOS = { rendu() {
+    const st = .1, FIN = 368, o = piste(FIN * st), T = x => x * st, X = { Eb: [3, 7, 10], Bb: [10, 2, 5], Cm: [0, 3, 7], Ab: [8, 0, 3] };
+    const cri = "G5:3 D#5:5 G5:3 F5:5 G#5:1 G#5:1 G5:2 G5:4", choeur = "D#5:11 r:1 F5:2 G5:2 F5:7 G#5:2 G#5:2 G5:2 D#5:2 D#5:1 C5:11 r:5";
+    const CHANT = [[20, cri + " F5:5 D#5:3 D#5:2 D#5:2 D5:2 D#5:2 D#5:3 C5:2 D#5:3 G5:2 F5:5 r:1 C5:7 r:1 D#5:3 G5:2 G5:2 G5:4 D#5:3 F5:2 F5:2 G5:2 G5:7 r:1 G5:2 F5:2 D#5:2 D#5:2 D#5:2 D#5:2 D#5:2 A#4:2 A#4:3 r:1 F5:3 D#5:9 r:4 " + cri + " F5:4"], [176, choeur + " r:16 " + choeur, 1]], REPONSE = [[222, "G6:2 C7:3 A#6:1 G#6:2 D#6:2 G#6:2 A#6:2 C7:3"], [286, "G6:2 C7:3 A#6:1 G#6:2 D#6:2 G#6:2 A#6:2 C7:3"], [304, "A#6:6 G6:2 D#6:4 r:4 F6:6 D6:2 A#5:6 r:2 D#6:4 G6:4 C7:6 r:2 G#6:4 C7:4 A#6:4"]];
+    const GRILLE = "20 Eb 28 Bb 36 Ab 40 Eb 44 Bb 52 Eb 68 Bb 76 Cm 84 Eb 92 Cm 98 Bb 104 Eb 112 Bb 116 Eb 124 Bb 136 Eb 144 Bb 148 Eb 156 Bb 164 Ab 168 Eb 172 Bb 176 Eb 192 Bb 208 Cm 224 Ab 240 Eb 256 Bb 272 Cm 288 Ab 304 Eb 320 Bb 336 Cm 352 Ab 364 Bb".split(" ").reduce((l, x, i, a) => (i % 2 || l.push([+x, a[i + 1]]), l), []);
+    const acc = x => { let c = "Eb"; for (const [a, n] of GRILLE) if (x >= a) c = n; return X[c]; }, sous = (n, x) => { let h = n - 3; while (!acc(x).includes(h % 12)) h--; return h; }, suite = (d, t, f) => { for (const [n, l] of lire(t)) { if (n !== null) f(d, l, n); d += l; } };
+    /* la mélodie ; dans le grand chant, plusieurs voix légèrement désaccordées imitent une tribune */
+    for (const [d, t, gros] of CHANT) suite(d, t, (x, l, n) => {
+      const L = l * st * (l > 2 ? .93 : .84), a = T(x), vib = l >= 5 ? .2 : 0, h = sous(n, x); carre(o, a, L, n, { v: .195, vib, dec: gros ? 1 : 1.5 }); carre(o, a, L, n - 12, { v: gros ? .1 : .075, duty: .5, vib }); carre(o, a + .3, L * .7, n, { v: .035, duty: .125, pan: .5 });
+      if (gros) { carre(o, a + .012, L, n + .11, { v: .075, duty: .5, pan: -.6 }); carre(o, a + .02, L, n - .12, { v: .075, duty: .5, pan: .6 }); carre(o, a, L, h, { v: .095, duty: .5, pan: .3 }); carre(o, a + .008, L, h - 11.93, { v: .05, pan: -.3 }); } else if (l >= 5 || x < 52 || x >= 148) carre(o, a, L, h, { v: .07, duty: .5, pan: .3 });
+    });
+    for (const [d, t] of REPONSE) suite(d, t, (x, l, n) => { carre(o, T(x), l * st * .85, n - 12, { v: .12, duty: d === 304 ? .25 : .125, pan: -.25, vib: l > 5 ? .2 : 0 }); carre(o, T(x) + .3, l * st * .6, n - 12, { v: .03, duty: .125, pan: .5 }); });
+    /* basse, arpèges */
+    for (let x = 20; x < FIN; x += 2) {
+      const gros = x >= 176 && x < 304, d = GRILLE.filter(g => g[0] <= x).pop()[0], k = (x - d) % 16 / 2, f = acc(x)[0], r = 36 + f - (f > 6 ? 12 : 0); if (gros || (x < 52 || x >= 148 && x < 176 ? k % 2 === 0 : [0, 3, 4, 6].includes(k))) { const n = r + (gros ? [0, 0, 12, 0, 0, 12, 7, 12][k] : k === 6 ? 7 : 0); triangle(o, T(x), st * 1.75, n < 31 ? n + 12 : n, .2); }
+    }
+    for (let x = 52; x < FIN; x++) { const gros = x >= 176; if (x >= 144 && x < 176 || !gros && x % 2) continue; const i = [0, 1, 2, 3, 2, 1, 2, 1][Math.floor(x / (gros ? 1 : 2)) % 8], b = acc(x)[i % 3]; carre(o, T(x), st * .75, 72 + b - (b > 6 ? 12 : 0) + (i === 3 ? 12 : 0), { v: gros ? .045 : .038, duty: .125, pan: x % 2 ? .45 : -.45, dec: 6 }); }
+    /* tambours de tribune et battements de mains */
+    const boum = (x, v = 1) => { grosse(o, T(x), .62 * v, 118, 38, .34); bruit(o, T(x), .09, .2 * v, 9); }, main = (x, v = 1) => { for (const [d, w] of [[0, .16], [.014, .13], [.03, .17]]) bruit(o, T(x) + d, .075, w * v, 1, .15); }, roule = (a, b) => { for (let x = a; x < b; x++) caisse(o, T(x), .12 + (x - a) * .035); };
+    for (const x of [4, 8, 12, 14, 16]) { boum(x, 1.1); main(x + (x < 9 ? 2 : 1), .7); } for (const d of [20, 148]) { for (const x of [0, 8, 16, 20, 24]) boum(d + x); for (const x of [3, 5, 11, 13, 18, 22, 26]) main(d + x, .8); }
+    for (let x = 52; x < 148; x += 4) (x - 52) % 8 ? main(x, .9) : boum(x, (x - 52) % 32 ? .5 : 1); for (const x of [132, 136, 140]) boum(x); roule(142, 148);
+    for (let x = 176; x < 304; x += 2) { const k = x % 16; if (k % 4 === 0) boum(x, k % 8 ? .8 : .95); if (k === 4 || k === 12) { main(x, 1.2); caisse(o, T(x), .15); } if (k === 14) main(x, .8); bruit(o, T(x), k % 4 === 2 ? .11 : .03, .06, 0, .2); } roule(236, 240); roule(300, 304);
+    for (let x = 304; x < 360; x += 4) x % 16 % 8 ? main(x, .8) : boum(x, .7); roule(361, 368); for (const x of [176, 240, 304]) bruit(o, T(x), .9, .17, 0); return finir(o, .8);
+  } };
   /* ---------- Jingles ---------- */
   function jingle(txt, bpm, basse, { tierce = -4, v = .2, tomb = 0, coups = [] } = {}) {
     const st = 60 / bpm / 4, l = lire(txt), n = l.reduce((a, x) => a + x[1], 0), o = piste(n * st + .35); let x = 0;
@@ -111,7 +138,7 @@ const Puce = (() => {
     supertir: () => effet(.7, o => { grosse(o, 0, .8, 300, 36, .4); carre(o, 0, .5, 91, { v: .2, duty: .125, chute: 40, dec: 3 }); bruit(o, 0, .55, .34, 4); bruit(o, .05, .3, .2, 1); }),
     menu: () => effet(.08, o => carre(o, 0, .05, 81, { v: .12, duty: .25 })), valide: () => effet(.2, o => { carre(o, 0, .05, 76, { v: .13 }); carre(o, .06, .1, 88, { v: .13 }); })
   };
-  return { SR, morceau, TERRAIN, SOIREE, JINGLES, EFFETS, piste, finir };
+  return { SR, morceau, TERRAIN, SOIREE, VAMOS, JINGLES, EFFETS, piste, finir };
 })();
 if (typeof module !== "undefined") module.exports = Puce;
 /* chargé comme Worker, le fichier calcule les morceaux sans bloquer le jeu */
