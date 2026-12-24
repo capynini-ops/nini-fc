@@ -1,20 +1,18 @@
 /* Nini FC, le jeu : données du club, affichage, sons et écrans. Le match lui-même est dans moteur.js. */
 const $ = i => document.getElementById(i), calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
-/* ---------- Le club ---------- */
-/* n, nom, poste, vitesse, tir, passe, défense (réflexes pour les gardiens) */
-const EFF = [
-  [1, "Dimitrievski", "G", 62, 30, 66, 84], [13, "González", "G", 64, 30, 62, 72],
-  [2, "Revivo", "D", 84, 52, 72, 71], [3, "Pedrosa", "D", 80, 62, 74, 70], [4, "Tárrega", "D", 72, 48, 64, 80], [5, "Salas", "D", 70, 56, 66, 78], [12, "C. Romero", "D", 83, 66, 76, 74], [15, "Bartra", "D", 71, 55, 74, 82],
-  [10, "Berenguer", "M", 82, 80, 82, 56], [7, "De Frutos", "M", 88, 82, 78, 55], [8, "Valera", "M", 87, 70, 79, 53], [6, "Pepelu", "M", 69, 74, 84, 77], [17, "Buchanan", "M", 90, 73, 74, 58], [16, "Gómez", "M", 72, 70, 84, 60], [14, "Requena", "M", 78, 71, 76, 66],
-  [9, "Williams Jr", "A", 95, 81, 82, 40], [11, "Abde", "A", 92, 80, 78, 39], [18, "Niño", "A", 83, 84, 66, 41], [20, "David", "A", 86, 87, 74, 42]
-].map(([n, nom, pos, vit, tir, pas, def]) => ({ n, nom, pos, vit, tir, pas, def }));
+/* ---------- Les effectifs ---------- */
+const NOUS = "Nini FC", SQUADS = Object.fromEntries(Object.entries(EQUIPES).map(([c, l]) => [c, l.map(([n, nom, pos, vit, tir, pas, def, special]) => ({ n, nom, pos, vit, tir, pas, def, special }))])), EFF = SQUADS[NOUS];
+/* valeur d'un joueur à son poste, pour choisir le meilleur onze */
+const val = p => p.pos === "G" ? p.def * 2 + p.pas * .2 : p.vit + p.pas + (p.pos === "D" ? p.def * 2 : p.tir * 1.5);
+const meilleurs = (club, form) => { const pris = new Set(); return ["G", ...FORMATIONS[form].map(f => f[0])].map(r => { const p = SQUADS[club].filter(p => p.pos === r && !pris.has(p.n)).sort((a, b) => val(b) - val(a))[0]; pris.add(p.n); return p; }); };
+/* force de chaque équipe, pour tirer au sort les matchs que l'on ne joue pas ; 0 en moyenne */
+const FORCE = (() => { const f = Object.fromEntries(Object.keys(SQUADS).map(c => [c, meilleurs(c, "2-2-2").reduce((a, p) => a + val(p) / (p.pos === "G" ? 2.2 : p.pos === "D" ? 4 : 3.5), 0) / 7])), m = Object.values(f).reduce((a, b) => a + b) / 8; for (const c in f) f[c] -= m; return f; })();
 /* Apparence, d'après les portraits du site. sk peau, hc cheveux, ep épaisseur, ht hauteur sur le dessus, bo boucles,
    nu longueur dans la nuque, fa côtés dégradés, me mèches, ba barbe (b pleine, m moustache et bouc, s de trois jours),
    ta bras tatoué (1 gauche, 2 les deux, -1 droit), bandeau, capitaine */
-const LOOK = {
+const LOOK_NINI = {
   1: { sk: "#eebd9b", hc: "#1f1713", ep: .7, ht: .6, nu: 2.5, me: "#4a3a30", ba: "s" },
-  13: { sk: "#efc09c", hc: "#2c1a12", ep: 1.2, ht: 2.2, bo: 2.1, me: "#54341f" },
   2: { sk: "#d39a6c", hc: "#17110f", ep: .5, ht: 3.4, bo: 1.9, fa: 1, me: "#3a2c26", ba: "m" },
   3: { sk: "#f0bf9b", hc: "#8a5230", ep: .6, ht: 2.2, bo: 1.7, me: "#b97a4a", ba: "m" },
   4: { sk: "#ecb996", hc: "#241812", ep: .5, ht: .9, me: "#46332a", ba: "s" },
@@ -27,32 +25,32 @@ const LOOK = {
   6: { sk: "#ecb793", hc: "#1a1310", ep: .8, ht: 2.7, me: "#43342c", mc: 1 },
   17: { sk: "#a96f48", hc: "#1a110d", ep: 3, ht: 1.6, bo: 2.5, me: "#4b2f20", ta: 2 },
   16: { sk: "#f0c0a4", hc: "#33241c", ep: .1, ht: .9, fa: 1, me: "#54402f", ba: "b", ta: -1 },
-  14: { sk: "#efbd97", hc: "#241812", ep: .5, ht: 2, fa: 1, me: "#5a4334", mc: 1 },
   9: { sk: "#70452c", hc: "#19110d", ep: 0, ht: 0, fa: 1, dreads: "#d9a45c", ta: -1 },
   11: { sk: "#dca377", hc: "#2f1f16", ep: 1.1, ht: 2.6, bo: 2, fa: 1, me: "#6b4a32", ba: "b", bandeau: 1 },
   18: { sk: "#efbd98", hc: "#77502f", ep: 1, ht: 1.9, nu: 2, me: "#b98a55", ba: "b", mc: 1, ta: 1 },
   20: { sk: "#7d4a2d", hc: "#150f0c", ep: 1.8, ht: 1.3, bo: 1.5, me: "#352620" }
 };
-/* coiffures tirées au sort pour les adversaires */
-const COIFFES = [{ ep: .3, ht: .8, fa: 1 }, { ep: .6, ht: 1.6 }, { ep: .8, ht: 2, bo: 1.7 }, { ep: .8, ht: 2.2, mc: 1 }, { ep: 1.6, ht: 1.2, bo: 1.6 }, { ep: 1, ht: 1, nu: 4 }, { ep: .1, ht: .3, fa: 1 }];
+/* de face, tous les joueurs sont dessinés dans visages.js ; LOOK_NINI donne à Nini FC le profil, le dos, les tatouages et le brassard, coupes.js s'en charge pour les autres */
+const avecFace = (l, nom) => { const f = VISAGES[nom + " (Nini FC)"] || VISAGES[nom]; return f ? { ...l, face: f, sk: f.sk, hc: f.hc, me: l.me && f.me, bc: f.cb } : l; };
+const LOOKS = {}, visages = c => LOOKS[c] = LOOKS[c] || Object.fromEntries(SQUADS[c].map(p => [p.n, c === NOUS && LOOK_NINI[p.n] ? avecFace(LOOK_NINI[p.n], p.nom) : visage(c, p.nom)]));
 /* tir spécial de chacun ; les trajectoires sont dans moteur.js */
 const TIRS = { fusee: "Fusée", eclair: "Éclair", banane: "Banane", feuille: "Feuille morte" };
-const SPECIAL = { 18: "fusee", 20: "fusee", 15: "fusee", 5: "fusee", 4: "fusee", 9: "eclair", 17: "eclair", 2: "eclair", 11: "banane", 7: "banane", 3: "banane", 14: "banane", 8: "banane", 10: "feuille", 6: "feuille", 16: "feuille", 12: "feuille" };
+const SPECIAL = Object.fromEntries(EFF.map(p => [p.n, p.special]));
 /* fatigue : 5 points par match joué (2 pour un gardien), 8 rendus par match au repos ; à 50 de forme, un joueur perd 11 % de ses qualités */
 const forme = n => E.mode === "amical" ? 100 : (E.s.fo && E.s.fo[n]) ?? 100, auJour = p => { const k = 1 - (100 - forme(p.n)) * .0022; return { ...p, vit: Math.round(p.vit * k), tir: Math.round(p.tir * k), pas: Math.round(p.pas * k), def: Math.round(p.def * k) }; };
 const jauge = v => `<i class="fo${v < 40 ? " bas" : ""}">${Array.from({ length: 10 }, (_, i) => `<u class="${i < Math.round(v / 10) ? "o" : ""}"></u>`).join("")}</i>`;
 const PEAU = ["#f1c7a3", "#d9a273", "#a76c45", "#71452b"];
-/* couleurs, dessin du maillot, sigle, famille de couleur, force, joueurs connus ;
+/* couleurs, dessin du maillot, sigle, famille de couleur ;
    l : logo en pixels (33 x 29 au plus) ; m : détails du maillot (col, short, chaussettes, revers des manches), porté sauf si Nini FC joue dans la même couleur */
 const CLUBS = {
-  "Nini FC": { c: ["#0b1f4d", "#2350d8"], s: "NIN", f: 0 },
-  "Olympique Barcelone": { c: ["#fbcf1c", "#d8141e"], k: "raies", s: "BAR", fam: "jaune", f: -1, l: "logos/barcelone.png", m: { col: "#d8141e", sh: "#d8141e", so: "#fbcf1c", re: "#d8141e", num: "#14204a" }, j: ["Joan García", "Cubarsí", "Eric García", "R. de Galarreta", "", "G. Moreno", "Gordon"] },
-  "Valimches CF": { c: ["#ffffff", "#17161c"], k: "uni", s: "VAL", fam: "clair", f: 1, l: "logos/valimches.png", m: { col: "#f27814", sh: "#17161c", so: "#17161c", re: "#f27814" }, j: ["Courtois", "", "", "Bellingham", "F. López", "Mikautadze", "Danjuma"] },
-  "Savidan FC": { c: ["#ffffff", "#ce141e"], k: "uni", s: "SAV", fam: "clair", f: 0, l: "logos/savidan.png", m: { col: "#ce141e", sh: "#ce141e", so: "#ffffff", re: "#ce141e" } },
-  "Nasser Team": { c: ["#c8182a", "#1d3f9c"], k: "uni", s: "NAS", fam: "rouge", f: 0, l: "logos/nasser.png", m: { col: "#1d3f9c", sh: "#1d3f9c", so: "#1d3f9c", re: "#1d3f9c" } },
-  "Kakao FC": { c: ["#e11b28", "#17161c"], k: "uni", s: "KAK", fam: "rouge", f: 3, l: "logos/kakao.png", m: { col: "#17161c", sh: "#17161c", so: "#17161c", re: "#17161c" } },
-  "Atlético Jaireone": { c: ["#d81f2b", "#ffffff"], k: "raies", s: "JAI", fam: "rouge", f: 1, l: "logos/jaireone.png", m: { col: "#1b2a63", sh: "#1b2a63", so: "#1b2a63", re: "#1b2a63" } },
-  "FC Catalonia": { c: ["#a3123f", "#1f45a8"], k: "raies", s: "CAT", fam: "bleu", f: -1, l: "logos/catalonia.png", m: { col: "#0f1c4a", sh: "#14245e", so: "#14245e", re: "#0f1c4a" } }
+  "Nini FC": { c: ["#0b1f4d", "#2350d8"], s: "NIN" },
+  "Olympique Barcelone": { c: ["#fbcf1c", "#d8141e"], k: "raies", s: "BAR", fam: "jaune", l: "logos/barcelone.png", m: { col: "#d8141e", sh: "#d8141e", so: "#fbcf1c", re: "#d8141e", num: "#14204a" } },
+  "Valimches CF": { c: ["#ffffff", "#17161c"], k: "uni", s: "VAL", fam: "clair", l: "logos/valimches.png", m: { col: "#f27814", sh: "#17161c", so: "#17161c", re: "#f27814" } },
+  "Savidan FC": { c: ["#ffffff", "#ce141e"], k: "uni", s: "SAV", fam: "clair", l: "logos/savidan.png", m: { col: "#ce141e", sh: "#ce141e", so: "#ffffff", re: "#ce141e" } },
+  "Nasser Team": { c: ["#c8182a", "#1d3f9c"], k: "uni", s: "NAS", fam: "rouge", l: "logos/nasser.png", m: { col: "#1d3f9c", sh: "#1d3f9c", so: "#1d3f9c", re: "#1d3f9c" } },
+  "Kakao FC": { c: ["#e11b28", "#17161c"], k: "uni", s: "KAK", fam: "rouge", l: "logos/kakao.png", m: { col: "#17161c", sh: "#17161c", so: "#17161c", re: "#17161c" } },
+  "Atlético Jaireone": { c: ["#d81f2b", "#ffffff"], k: "raies", s: "JAI", fam: "rouge", l: "logos/jaireone.png", m: { col: "#1b2a63", sh: "#1b2a63", so: "#1b2a63", re: "#1b2a63" } },
+  "FC Catalonia": { c: ["#a3123f", "#1f45a8"], k: "raies", s: "CAT", fam: "bleu", l: "logos/catalonia.png", m: { col: "#0f1c4a", sh: "#14245e", so: "#14245e", re: "#0f1c4a" } }
 };
 const ADV = ["Olympique Barcelone", "Valimches CF", "Savidan FC", "Nasser Team", "Kakao FC", "Atlético Jaireone", "FC Catalonia"];
 /* journée, adversaire, à domicile, date */
@@ -68,12 +66,14 @@ const KITS = {
 /* ---------- Sauvegarde ---------- */
 const CLE = "ninifc-jeu";
 const neuve = () => ({ dep: 1, jour: 1, cl: Object.fromEntries(Object.keys(CLUBS).map(n => [n, [0, 0, 0]])), res: {}, but: {} });
-let E = { s: neuve(), xi: [1, 12, 15, 10, 7, 9, 18], form: "2-2-2", niv: "normal", mi: 90, ry: .75, mode: "saison", am: "Valimches CF", kit: "auto", mus: true, bru: true, vu: false, adv4: {} };
+let E = { s: neuve(), xi: meilleurs(NOUS, "2-2-2").map(p => p.n), form: "2-2-2", niv: "normal", mi: 90, ry: .75, mode: "saison", am: "Valimches CF", kit: "auto", mus: true, bru: true, vu: false, adv4: {} };
 try { E = { ...E, ...JSON.parse(localStorage.getItem(CLE) || "{}") }; } catch {}
 if (E.s.dep !== 1 && E.s.jour <= 3) E.s = neuve(); /* anciennes saisons lancées à la J3 : gardées si des matchs y ont été joués */
 if (E.son === false) { E.mus = E.bru = false; } delete E.son; delete E.sty; /* ancien réglage unique */
-const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(E)); } catch {} };
 const J = n => EFF.find(p => p.n === n);
+/* effectif changé depuis la dernière partie : seul un joueur parti est remplacé, par le meilleur joueur libre à son poste */
+E.xi = ["G", ...FORMATIONS[E.form].map(f => f[0])].map((r, i) => J(E.xi[i]) ? E.xi[i] : EFF.filter(p => p.pos === r && !E.xi.includes(p.n)).sort((a, b) => val(b) - val(a))[0].n);
+const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(E)); } catch {} };
 
 /* ---------- Son ---------- */
 /* musiques et bruitages 8 bits : la composition est dans musique.js, ici on les joue */
@@ -113,17 +113,28 @@ function maillot(c, k, w, h) { /* motif dans le rectangle déjà découpé */
   if (k.k === "bande") { c.beginPath(); c.moveTo(-w / 2, 1); c.lineTo(-w / 2 + w * .35, 0); c.lineTo(w / 2, h - 1); c.lineTo(w / 2 - w * .35, h); c.fill(); }
 }
 const melange = (a, b, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
+/* locks attachées sur le dessus, pointes blondes */
+function locks(c, p, l, x, y) {
+  if (!l.dreads) return;
+  c.fillStyle = l.hc; c.beginPath(); c.ellipse(x, y - 5.4, 4.6, 3, 0, 0, 7); c.fill(); c.lineCap = "round"; const bx = x, by = y - 8.6;
+  for (let i = 0; i < 11; i++) { const a = Math.PI * (1.06 + .88 * i / 10), g = 6.6 + (i * 7 % 3) * .8 + Math.sin(p.ph * 2 + i) * .5, mx = bx + Math.cos(a) * g * .62, my = by + Math.sin(a) * g * .8, ex = bx + Math.cos(a) * g * 1.15, ey = by + Math.sin(a) * g * .72 + Math.abs(Math.cos(a)) * 3.4; c.strokeStyle = l.hc; c.lineWidth = 1.7; c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(mx, my, (mx + ex) / 2, (my + ey) / 2); c.stroke(); c.strokeStyle = l.dreads; c.lineWidth = 1.5; c.beginPath(); c.moveTo((mx + ex) / 2, (my + ey) / 2); c.lineTo(ex, ey); c.stroke(); }
+  c.strokeStyle = "#d8432e"; c.lineWidth = 1.3; c.beginPath(); c.moveTo(bx - 2.2, by + .9); c.lineTo(bx + 2.2, by + .9); c.stroke();
+}
 function tete(c, p, l, x, y) {
   const r = 6.3, dos = p.fy < -.35, cote = !dos && Math.abs(p.fx) > .55, s = Math.sign(p.fx) || 1, R = r + l.ep, h = l.ht, nu = l.nu || 0;
   const rond = (cx, cy, q) => { c.beginPath(); c.arc(cx, cy, q, 0, 7); c.fill(); };
+  if (l.face && !dos && !cote) { c.fillStyle = l.sk; rond(x, y, r); rond(x - r + .1, y + 1, 1.5); rond(x + r - .1, y + 1, 1.5); face(c, l, x, y, p.px); return locks(c, p, l, x, y); }
   /* cheveux longs, derrière le visage */
   if (nu > 1.5 && !dos) { c.fillStyle = melange(l.hc, "#000000", .18); if (l.bo) for (const q of [-1, 1]) for (let i = 0; i < 3; i++) rond(x + q * (r + .2), y - 1 + i * nu * .5, l.bo); else { c.beginPath(); c.roundRect(x - R + .4, y - 2, 2 * R - .8, nu + 4.5, 2.5); c.fill(); } }
+  /* tresses pendantes : derrière la tête de face, par-dessus les cheveux de dos */
+  const tresses = () => { c.lineCap = "round"; const n = l.locks, q = dos ? Array.from({ length: n > 1 ? 7 : 3 }, (_, i) => [(i - (n > 1 ? 3 : 1)) * (n > 1 ? 2.1 : 4), 0]) : [-1, 1].flatMap(e => Array.from({ length: n > 1 ? 3 : 1 }, (_, i) => [e * (r - .6 + i * 1.1), i])); for (const [a, i] of q) { const b = y + 6.6 + (l.lg || 0) - i * 1.5 + Math.sin(p.ph * 2 + a) * .4; c.lineWidth = 1.6; c.strokeStyle = l.hc; c.beginPath(); c.moveTo(x + a * .8, y - 3); c.lineTo(x + a * 1.05, b); c.stroke(); c.strokeStyle = l.pointe; c.beginPath(); c.moveTo(x + a * 1.04, b - (l.lg ? .5 : 1.6)); c.lineTo(x + a * 1.05, b); c.stroke(); } };
+  if (l.locks && !dos) tresses();
   c.fillStyle = l.sk; rond(x, y, r); if (!cote && nu < 3) { rond(x - r + .1, y + 1, 1.5); rond(x + r - .1, y + 1, 1.5); }
   if (dos) c.fillRect(x - 2.6, y + 4, 5.2, 4);
   /* dégradé des côtés */
   c.save(); c.beginPath(); const L = 30;
   if (dos) c.rect(x - L, y - L, 2 * L, L + 3.6); else if (cote) { c.rect(x - L, y - L, 2 * L, L - 1.8); c.rect(s > 0 ? x - L : x + 1.8, y - L, L - 1.8, L + 2.2); } else { c.rect(x - L, y - L, 2 * L, L - 2.4); c.rect(x - L, y - L, L - r + 1.5, L + 1); c.rect(x + r - 1.5, y - L, L, L + 1); }
-  c.clip(); if (l.fa) { c.fillStyle = melange(l.hc, l.sk, .38); rond(x, y - .2, r + .15); } c.restore();
+  c.clip(); if (l.fa) { c.fillStyle = melange(l.cs || l.hc, l.sk, l.cs ? .2 : .38); rond(x, y - .2, r + .15); } c.restore();
   /* masse des cheveux */
   c.save(); c.beginPath(); const bas = l.fa ? -1.6 : 3.4 + nu;
   if (dos) c.rect(x - L, y - L, 2 * L, L + bas); else if (cote) { c.rect(x - L, y - L, 2 * L, L - 2.2); c.rect(s > 0 ? x - L : x + 2, y - L, L - 2, L + (l.fa ? -1.6 : 2 + nu * .8)); } else { c.rect(x - L, y - L, 2 * L, L - 2.6); if (!l.fa) { c.rect(x - L, y - L, L - r + 1, L + .6 + nu * .6); c.rect(x + r - 1, y - L, L, L + .6 + nu * .6); } }
@@ -133,20 +144,22 @@ function tete(c, p, l, x, y) {
   if (l.me) { c.strokeStyle = l.me; c.fillStyle = l.me; c.lineWidth = .9; c.lineCap = "round"; if (l.bo) for (const [i, j] of dos ? [[-3, -4], [1.5, -5], [3.6, -1.5], [-1.2, -1], [-4, .6], [1.6, 1.4]] : [[-3, -5.4], [.6, -6.4], [3.4, -4.6]]) { c.beginPath(); c.arc(x + i, y + j - h * .5, l.bo * .55, Math.PI, 5.6); c.stroke(); } else for (const i of [-3, -.4, 2.4]) { c.beginPath(); c.moveTo(x + i - .8, y - 5.4 - h * .8); c.quadraticCurveTo(x + i + 1.2, y - 4.6 - h * .5, x + i + (dos ? .2 : 1.8), y + (dos ? -1 : -3)); c.stroke(); } }
   c.restore();
   if (!dos && l.bo) { c.fillStyle = l.hc; for (const i of cote ? [s * -1, s * 1.6, s * 4] : [-4, -1.4, 1.4, 4]) rond(x + i, y - 3.2, l.bo * .62); }
-  if (!dos && l.mc) { c.fillStyle = l.hc; c.beginPath(); c.moveTo(x - 5.2, y - 2.6); c.quadraticCurveTo(x - 1, y - .6, x + 4.8, y - 3.4); c.lineTo(x + 3, y - 6); c.lineTo(x - 4.5, y - 5); c.fill(); }
+  if (!dos && l.mc) { const m = l.sg ? 1.8 : 0; if (m) { c.fillStyle = l.sk; c.fillRect(x + p.fx * 2 - 4.4, y - 4, 8.8, 3); } c.fillStyle = l.hc; c.beginPath(); c.moveTo(x - 5.2, y - 2.6 - m); if (m) for (const [i, j] of [[-3.6, 3.9], [-2.2, 3], [-1, 3.8], [.6, 2.9], [1.8, 4], [4.8, 4.4]]) c.lineTo(x + i, y - j); else c.quadraticCurveTo(x - 1, y - .6, x + 4.8, y - 3.4); c.lineTo(x + 3, y - 6); c.lineTo(x - 4.5, y - 5); c.fill(); }
+  if (!dos && l.fh) { c.fillStyle = l.sk; c.beginPath(); c.ellipse(x + p.fx * 2, y - 2.6, 4.9, 2.9, 0, 0, 7); c.fill(); } /* front haut */
+  if (!dos && l.fr) { c.fillStyle = l.hc; for (const i of cote ? [s * .6, s * 2.8, s * 4.8] : [-3.9, -1.4, 1.2, 3.8]) rond(x + i, y - 3.1, 1.35); }
+  if (!dos && l.rd) { c.fillStyle = l.hc; for (const q of cote ? [-s] : [-1, 1]) { c.beginPath(); c.moveTo(x + q * .3, y - 6); c.quadraticCurveTo(x + q * 2.6, y - 3.4, x + q * 5.4, y + .4); c.lineTo(x + q * 7.2, y + .6); c.lineTo(x + q * 6.4, y - 5); c.fill(); } }
+  if (l.locks && dos) tresses();
   if (l.bandeau) { c.strokeStyle = "#fff"; c.lineWidth = 1.5; c.beginPath(); if (dos) { c.moveTo(x - r, y - 1.6); c.quadraticCurveTo(x, y - .4, x + r, y - 1.6); } else { c.moveTo(x - r + .2, y - 2.2); c.quadraticCurveTo(x, y - 3.6, x + r - .2, y - 2.2); } c.stroke(); }
-  if (l.dreads) { /* locks attachées sur le dessus, pointes blondes */
-    c.fillStyle = l.hc; c.beginPath(); c.ellipse(x, y - 5.4, 4.6, 3, 0, 0, 7); c.fill(); c.lineCap = "round"; const bx = x, by = y - 8.6;
-    for (let i = 0; i < 11; i++) { const a = Math.PI * (1.06 + .88 * i / 10), g = 6.6 + (i * 7 % 3) * .8 + Math.sin(p.ph * 2 + i) * .5, mx = bx + Math.cos(a) * g * .62, my = by + Math.sin(a) * g * .8, ex = bx + Math.cos(a) * g * 1.15, ey = by + Math.sin(a) * g * .72 + Math.abs(Math.cos(a)) * 3.4; c.strokeStyle = l.hc; c.lineWidth = 1.7; c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(mx, my, (mx + ex) / 2, (my + ey) / 2); c.stroke(); c.strokeStyle = l.dreads; c.lineWidth = 1.5; c.beginPath(); c.moveTo((mx + ex) / 2, (my + ey) / 2); c.lineTo(ex, ey); c.stroke(); }
-    c.strokeStyle = "#d8432e"; c.lineWidth = 1.3; c.beginPath(); c.moveTo(bx - 2.2, by + .9); c.lineTo(bx + 2.2, by + .9); c.stroke();
-  }
+  locks(c, p, l, x, y);
   if (dos) return;
   /* visage */
-  const fx = x + p.fx * 2.4, poil = melange(l.hc, l.sk, l.ba === "s" ? .72 : .18);
+  const fx = x + p.fx * 2.4, poil = melange(l.bc || l.hc, l.sk, l.ba === "s" ? .72 : .18);
   if (l.ba === "b" || l.ba === "s") { c.save(); c.beginPath(); c.arc(x, y, r - .05, 0, 7); c.clip(); c.fillStyle = poil; c.beginPath(); c.moveTo(x - r, y + .8); c.quadraticCurveTo(fx - 3, y + 2.6, fx - 1.8, y + 2.2); c.lineTo(fx + 1.8, y + 2.2); c.quadraticCurveTo(fx + 3, y + 2.6, x + r, y + .8); c.lineTo(x + r, y + 8); c.lineTo(x - r, y + 8); c.fill(); c.restore(); }
+  if (l.ba === "f") { c.fillStyle = melange(l.hc, l.sk, .3); c.fillRect(fx - 2, y + 1.9, 4, .9); }
+  if (l.ba === "c") { c.fillStyle = melange(l.hc, l.sk, .5); c.fillRect(fx - 1.7, y + 2, 3.4, .7); c.fillStyle = melange(l.hc, l.sk, .25); c.beginPath(); c.ellipse(fx, y + 5.4, 1.5, .9, 0, 0, 7); c.fill(); }
   if (l.ba === "m") { c.fillStyle = poil; c.beginPath(); c.roundRect(fx - 2.1, y + 1.9, 4.2, 1, .5); c.fill(); c.beginPath(); c.ellipse(fx, y + 5, 1.8, 1.5, 0, 0, 7); c.fill(); }
   if (p.px) return; c.fillStyle = "#9c4f40"; c.fillRect(fx - 1.2, y + 3.2, 2.4, .8);
-  for (const q of cote ? [s * .6] : [-1, 1]) { c.fillStyle = "#17110e"; c.beginPath(); c.roundRect(fx + q * 2.1 - .75, y - .9, 1.5, 2, .6); c.fill(); c.fillStyle = l.hc; c.fillRect(fx + q * 2.1 - 1.1, y - 2.1, 2.2, .6); }
+  for (const q of cote ? [s * .6] : [-1, 1]) { c.fillStyle = "#17110e"; c.beginPath(); c.roundRect(fx + q * 2.1 - .75, y - .9, 1.5, 2, .6); c.fill(); c.fillStyle = l.bc || l.hc; c.fillRect(fx + q * 2.1 - 1.1 - (l.sg || 0) / 2, y - 2.1, 2.2 + (l.sg || 0), .6 + (l.sg || 0)); }
 }
 function joueur(c, p, k, look) {
   const sp = hyp(p.vx, p.vy), amp = Math.min(1, sp / 70), s = Math.sin(p.ph) * amp, sol = p.slide > 0 || p.dive > 0, joie = p.joy && sp < 16;
@@ -228,10 +241,9 @@ function boucle(n) {
   dessinePx(pauseOn ? 0 : dt);
 }
 function alea(g) { let s = [...g].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7); return () => (s = s * 1664525 + 1013904223 >>> 0) / 4294967296; }
-function equipeAdv(nom, form) {
-  const c = CLUBS[nom], r = alea(nom), b = { facile: -5, normal: 0, expert: 5 }[E.niv] + c.f, v = m => Math.round(m + b + (r() - .5) * 12), nums = [1, 4, 5, 8, 10, 9, 11];
-  looks[1] = nums.map(() => { const sk = PEAU[Math.floor(r() ** 1.4 * 4)], o = COIFFES[Math.floor(r() * 7)], h = sk === PEAU[3] ? 0 : Math.floor(r() * 5); return { ...o, sk, hc: ["#17110d", "#2a1a10", "#4a2f1c", "#6d4a2c", "#c79a55"][h], me: ["#392b24", "#4c3324", "#70492e", "#96683f", "#e6c283"][h], ba: ["", "b", "s", "", "m"][Math.floor(r() * 5)] }; });
-  const ro = ["G", ...FORMATIONS[form].map(f => f[0])]; return nums.map((n, i) => { const g = { G: [62, 30, 64, 77], D: [76, 54, 68, 75], M: [80, 73, 79, 63], A: [87, 81, 74, 42] }[ro[i]].map(v); return { n, nom: c.j && c.j[i] || `N° ${n}`, vit: g[0], tir: g[1], pas: g[2], def: g[3] }; });
+function equipeAdv(nom, form) { /* leur meilleur onze, avec leurs vraies notes ; le niveau choisi les décale un peu */
+  const d = { facile: -5, normal: 0, expert: 5 }[E.niv], v = x => Math.min(95, x + d), l = meilleurs(nom, form); looks[1] = l.map(p => visages(nom)[p.n]);
+  return l.map(p => ({ ...p, vit: v(p.vit), tir: v(p.tir), pas: v(p.pas), def: v(p.def) }));
 }
 /* gardiens en jaune et orange, ou en turquoise et noir si l'adversaire joue en jaune */
 const gants = nom => { const j = CLUBS[nom].fam === "jaune"; Object.assign(KITS.gardien, j ? { a: "#35c6cc", b: "#22a3aa", sh: "#35c6cc", so: "#35c6cc" } : { a: "#ffd91f", b: "#e8c000", sh: "#ffd91f", so: "#ffd91f" }); Object.assign(KITS.gardienAdv, j ? { a: "#26242e", b: "#17161c", so: "#26242e" } : { a: "#ff7a1a", b: "#d95f06", so: "#ff7a1a" }); };
@@ -242,7 +254,7 @@ function choixKits(nom) {
   a.sh = a.a === "#ffffff" || a.a === "#fff" ? (a.b === "#ffffff" ? "#ddd" : a.b) : a.a; a.so = a.a; a.num = a.a === "#ffffff" || a.a === "#fff" ? "#14204a" : "#fff"; return [KITS[k], change ? a : { ...a, ...c.m }];
 }
 function lance(nom, dom, jour) {
-  info = { adv: nom, dom, jour }; gants(nom); kits = choixKits(nom); looks = [E.xi.map(n => LOOK[n]), []]; Son.go(); Son.musique("TERRAIN", true);
+  info = { adv: nom, dom, jour }; gants(nom); kits = choixKits(nom); looks = [E.xi.map(n => visages(NOUS)[n]), []]; Son.go(); Son.musique("TERRAIN", true);
   const forms = Object.keys(FORMATIONS), fa = forms[Math.floor(alea(nom + "f")() * forms.length)];
   M = new Match({ nini: E.xi.map(n => ({ ...(jour ? auJour(J(n)) : J(n)), special: SPECIAL[n] })), adv: equipeAdv(nom, fa), formation: E.form, formationAdv: fa, niveau: E.niv, mi: E.mi * E.ry, forme: (E.adv4[E.niv] || [-1])[0], on: evt });
   ryt = E.ry; $("hA").textContent = CLUBS[nom].s; $("c0").style.background = kits[0].k === "fines" ? kits[0].a : kits[0].k === "raies" ? kits[0].b : kits[0].a; $("c1").style.background = kits[1].a; conf = []; trace = []; exc = 0; cam = { x: CX, y: H / 2 }; $("ov").hidden = true; $("goal").hidden = true; $("cut").hidden = true; spec = false; pauseOn = false; hud();
@@ -283,8 +295,8 @@ function termine() {
   if (jour) {
     for (const b of M.buts) if (!b.t && !b.own) E.s.but[b.nom] = (E.s.but[b.nom] || 0) + 1;
     compte("Nini FC", info.adv, x, y); E.s.res[jour] = info.dom ? `${x} - ${y}` : `${y} - ${x}`; const r = (jour - 1) % 7, l = [];
-    for (const k of [1, 2, 3]) { const a = ADV[(r + k) % 7], b = ADV[(r - k + 7) % 7], p = poisson(1.7 + CLUBS[a].f * .12), q = poisson(1.4 + CLUBS[b].f * .12); compte(a, b, p, q); l.push([a, b, p, q]); }
-    E.s.jour = jour + 1; E.s.fo = Object.fromEntries(EFF.map(p => [p.n, cl(forme(p.n) + (E.xi.includes(p.n) ? (p.pos === "G" ? -2 : -5) : 8), 20, 100)])); garde(); autres = `<h3>Les autres matchs de la J${jour}</h3><div>${l.map(m => `<div class="am"><span>${m[0]}</span>${blason(m[0])}<b>${m[2]} - ${m[3]}</b>${blason(m[1])}<span>${m[1]}</span></div>`).join("")}</div>`;
+    for (const k of [1, 2, 3]) { const a = ADV[(r + k) % 7], b = ADV[(r - k + 7) % 7], e = cl((FORCE[a] - FORCE[b]) * .14, -.8, .8), p = poisson(1.7 + e), q = poisson(1.4 - e); compte(a, b, p, q); l.push([a, b, p, q]); }
+    E.s.jour = jour + 1; E.s.fo = Object.fromEntries(EFF.map(p => [p.n, cl(forme(p.n) + (E.xi.includes(p.n) ? (p.pos === "G" ? EFF.filter(q => q.pos === "G").length > 1 ? -2 : 0 : -5) : 8), 20, 100)])); garde(); autres = `<h3>Les autres matchs de la J${jour}</h3><div>${l.map(m => `<div class="am"><span>${m[0]}</span>${blason(m[0])}<b>${m[2]} - ${m[3]}</b>${blason(m[1])}<span>${m[1]}</span></div>`).join("")}</div>`;
   }
   const faits = p => [p.but && `${p.but} but${p.but > 1 ? "s" : ""}`, p.pd && `${p.pd} passe${p.pd > 1 ? "s" : ""} déc.`, p.role === "G" && p.arr && `${p.arr} arrêt${p.arr > 1 ? "s" : ""}`].filter(Boolean).join(", "), nt = p => String(p.note).replace(".", ","), tenue = p => p.role === "G" ? KITS.gardien : kits[0];
   ov(`<h2 class="gt ${x > y ? "v" : x < y ? "d" : ""}">${x > y ? "Victoire" : x < y ? "Défaite" : "Match nul"}</h2>${bilan()}<button class="cta" id="oA" type="button">${jour ? "Continuer" : "Retour à l'accueil"}</button><button class="alt" id="oB" type="button">Refaire un match amical</button>
@@ -416,15 +428,15 @@ const VIG = {};
 function vignette(n, k, tete) {
   const cle = [n, k.a, k.b, k.k, !!tete].join(); if (VIG[cle]) return VIG[cle];
   const S = 6, L = 36, H2 = 55, o = document.createElement("canvas"); o.width = L * S; o.height = H2 * S; const x = o.getContext("2d", { willReadFrequently: true }); x.scale(S, S); x.translate(18, 52);
-  joueur(x, { x: 0, y: 0, vx: 0, vy: 0, fx: 0, fy: 1, ph: 0, t: 0, i: 1, n, slide: 0, dive: 0 }, k, LOOK[n]); x.setTransform(1, 0, 0, 1, 0, 0);
+  joueur(x, { x: 0, y: 0, vx: 0, vy: 0, fx: 0, fy: 1, ph: 0, t: 0, i: 1, n, slide: 0, dive: 0 }, k, visages(NOUS)[n]); x.setTransform(1, 0, 0, 1, 0, 0);
   const s = x.getImageData(0, 0, L * S, H2 * S).data, v = document.createElement("canvas"), c = v.getContext("2d"); v.width = tete ? 26 : L; v.height = tete ? 28 : H2; const r = c.createImageData(L, H2);
   for (let i = 0; i < H2; i++) for (let l = 0; l < L; l++) {
     const m = {}; let b = -1, max = 0; for (let e = 0; e < S; e++) for (let d = 0; d < S; d++) { const q = ((i * S + e) * L * S + l * S + d) * 4, t = s[q + 3] < 110 ? "" : [s[q] >> 4, s[q + 1] >> 4, s[q + 2] >> 4].join(); m[t] = m[t] || [0, t ? q : -1]; if (++m[t][0] > max) { max = m[t][0]; b = m[t][1]; } }
     if (b >= 0) r.data.set([s[b], s[b + 1], s[b + 2], 255], (i * L + l) * 4);
   }
   /* yeux et sourcils reposés à la main, symétriques */
-  const l = LOOK[n], pose = (a, b, w, h, col) => { const q = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16)); for (let i = 0; i < h; i++) for (let e = 0; e < w; e++) r.data.set([...q, 255], ((b + i) * L + a + e) * 4); };
-  pose(14, l.mc ? 16 : 15, 8, l.mc ? 2 : 3, l.sk); for (const a of [15, 20]) pose(a, 16, 1, 2, "#17110e"); if (!l.mc) { pose(14, 15, 2, 1, l.hc); pose(20, 15, 2, 1, l.hc); }
+  const l = visages(NOUS)[n], pose = (a, b, w, h, col) => { const q = [1, 3, 5].map(i => parseInt(col.slice(i, i + 2), 16)); for (let i = 0; i < h; i++) for (let e = 0; e < w; e++) r.data.set([...q, 255], ((b + i) * L + a + e) * 4); };
+  if (!l.face) { pose(14, l.mc ? 16 : 15, 8, l.mc ? 2 : 3, l.sk); for (const a of [15, 20]) pose(a, 16, 1, 2, "#17110e"); if (!l.mc) { pose(14, 15, 2, 1, l.bc || l.hc); pose(20, 15, 2, 1, l.bc || l.hc); } }
   if (k.k === "fines") for (const e of [13, 16, 19, 22]) pose(e, 25, 1, 11, "#ab93cb"); /* fines rayures du third */
   c.putImageData(r, tete ? -5 : 0, 0); return VIG[cle] = `<img src="${v.toDataURL()}" alt="" width="${v.width * 2}" height="${v.height * 2}">`;
 }
@@ -444,7 +456,7 @@ function compo() {
   seg("sgF", Object.keys(FORMATIONS).map(x => [x, x]), E.form, v => { dispositif(v); compo(); });
 }
 function dispositif(v) { /* garde les titulaires quand le poste existe encore, complète avec les meilleurs */
-  const reste = E.xi.slice(1).map(J), pris = new Set(), val = p => p.vit + p.pas + (p.pos === "D" ? p.def * 2 : p.tir * 1.5), xi = [E.xi[0]];
+  const reste = E.xi.slice(1).map(J), pris = new Set(), xi = [E.xi[0]];
   for (const [r] of FORMATIONS[v]) { const p = reste.find(p => p.pos === r && !pris.has(p.n)) || EFF.filter(p => p.pos === r && !pris.has(p.n)).sort((a, b) => val(b) - val(a))[0]; pris.add(p.n); xi.push(p.n); } E.xi = xi; E.form = v; garde();
 }
 $("ter").onclick = e => {

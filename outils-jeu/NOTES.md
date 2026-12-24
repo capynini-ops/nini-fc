@@ -7,7 +7,9 @@ Pour reprendre le jeu, ou en tirer un autre, sans avoir suivi sa création. Éta
 | Fichier | Rôle |
 |---|---|
 | `jeu/moteur.js` | Règles, ballon, comportement des joueurs. Ne connaît ni l'affichage ni les clubs. |
-| `jeu/jeu.js` | Effectif, clubs, calendrier, menus, saison, sauvegarde, commandes |
+| `jeu/jeu.js` | Clubs, calendrier, menus, saison, sauvegarde, commandes |
+| `jeu/donnees.js` | Effectifs et notes des 8 équipes, repris du jeu de la ligue |
+| `jeu/visages.js`, `jeu/coupes.js` | Visages des joueurs, repris du jeu de la ligue |
 | `jeu/pixel.js` | Dessin du match |
 | `jeu/musique.js` | Musiques et bruitages 8 bits, calculés par le code |
 | `jeu/index.html` | Écrans et styles |
@@ -15,6 +17,7 @@ Pour reprendre le jeu, ou en tirer un autre, sans avoir suivi sa création. Éta
 
 `outils-jeu/` n'est pas publié sur le site (voir `SKIP` dans `scripts/build.mjs`) :
 
+- `depuis-ligue.mjs` : reprend effectifs, notes et visages du dépôt `ligue-game` (dernière reprise : 24 décembre 2026, version 0.9) ;
 - `simuler.cjs` : simule des matchs pour régler la difficulté ;
 - `stade.py` : dessine le stade et les supporters de l'accueil (Python et Pillow) ;
 - `logos/*.py` : un script par écusson, redessiné à la main pixel par pixel (Python et Pillow) ;
@@ -49,11 +52,10 @@ Leçon retenue : les joueurs simulés ne jouent pas comme lui. `simuler.cjs` ind
 
 Dans `jeu.js` :
 
-- `EFF` : l'effectif, 20 joueurs (numéro, nom, poste, vitesse, tir, passe, défense) ;
-- `LOOK` : l'apparence de chaque joueur, par numéro. Sans fiche, `equipeAdv()` sait déjà en tirer une au hasard, toujours la même pour un club donné ;
-- `SPECIAL` : le tir spécial de chaque joueur (`fusee`, `eclair`, `banane`, `feuille`) ;
-- `CLUBS` : couleurs, sigle, force (`f`), logo et détails du maillot des 8 clubs. Nini FC n'y a ni logo ni détails : son écusson (`ecusson-px.png`) et ses maillots (`KITS`) sont à part ;
-- `equipeAdv()` : invente les notes des adversaires à partir de `f`. À remplacer par leurs vrais joueurs ;
+- `EFF` : l'effectif de Nini FC, tiré de `donnees.js` ;
+- `LOOK_NINI` : profil, dos, tatouages et brassard des joueurs de Nini FC, par numéro ; le visage de face vient de `visages.js` ;
+- `CLUBS` : couleurs, sigle, logo et détails du maillot des 8 clubs. Nini FC n'y a ni logo ni détails : son écusson (`ecusson-px.png`) et ses maillots (`KITS`) sont à part ;
+- `equipeAdv()` : aligne le meilleur onze de l'adversaire avec ses vraies notes, décalées de 5 points en Facile et en Expert ;
 - `ADV` et `CAL` : liste des adversaires et calendrier, vus uniquement depuis Nini FC. Il faut le calendrier complet de la ligue ;
 - `termine()` : tire au sort les autres matchs de la journée à partir de `ADV` ;
 - `neuve()` et `E` : sauvegarde, onze de départ par numéro (`E.xi`), buteurs de Nini FC seulement ;
@@ -70,7 +72,7 @@ Ailleurs :
 
 ## Points d'attention
 
-- Les notes des vrais joueurs changeront la difficulté : si deux clubs ont des niveaux très différents, revérifier avec `simuler.cjs`. Les repères actuels vont de 40 à 95.
+- Les notes viennent d'EA FC 27, ajustées selon la note moyenne MPG et plafonnées ; la règle est dans `outils-jeu/notes.py` du dépôt `ligue-game`. Avec elles, la simulation en Normal donne à peu près les mêmes scores qu'avec les notes estimées d'avant. Le moteur, lui, n'a pas repris les nouveautés de la ligue (tirs spéciaux adverses, poids de la note du gardien).
 - Deux maillots trop proches se confondent sur la pelouse : `choixKits()` règle les conflits à partir de la famille de couleur (`fam`), en supposant que le joueur est Nini FC.
 - Le jeu doit être ouvert par un serveur, sinon la musique n'est pas calculée en arrière-plan.
 - L'apparence iPhone et la lecture automatique du son sur iPhone n'ont jamais été vérifiées.

@@ -1,6 +1,7 @@
 /* Simule des matchs complets avec un joueur artificiel, pour régler la difficulté sans jouer des dizaines de parties.
    Usage : node outils-jeu/simuler.cjs [niveau] [matchs] [réglage de départ] [chemin de moteur.js]
    Exemple : node outils-jeu/simuler.cjs normal 100 -1
+   CONTRE="Nasser Team" devant la commande : contre une seule équipe.
    À lire comme une tendance : un vrai joueur se débrouille autrement. Toujours confirmer avec l'écran de fin de vraies parties. */
 const path = require("path");
 const [niveau = "normal", nb = "60", reglage = "-1", fichier] = process.argv.slice(2);
@@ -13,16 +14,15 @@ const gauss = () => (rnd() + rnd() + rnd() - 1.5) / .75;
    Le profil « pose, lent » est celui qui ressemblait le plus aux vraies parties d'Axel. */
 const PROFILS = [["colle, rapide", "colle", .1, .1], ["colle, moyen", "colle", .25, .3], ["coupe, rapide", "coupe", .12, .15], ["pose, rapide", "pose", .1, .1], ["pose, lent", "pose", .3, .3]];
 
-const joueur = (n, [vit, tir, pas, def], special) => ({ n, nom: "N° " + n, vit, tir, pas, def, special });
-/* moyennes de l'équipe type de Nini FC et des adversaires ; mêmes ordres de grandeur que dans jeu.js */
-const NOUS = [[62, 30, 66, 84], [83, 66, 76, 74], [71, 55, 74, 82], [82, 80, 82, 56], [88, 82, 78, 55], [95, 81, 82, 40], [83, 84, 66, 41]];
-const EUX = [[62, 30, 64, 77], [76, 54, 68, 75], [76, 54, 68, 75], [80, 73, 79, 63], [80, 73, 79, 63], [87, 81, 74, 42], [87, 81, 74, 42]];
+/* onze type de chaque équipe, en 2-2-2, avec les vraies notes ; les adversaires se succèdent */
+const { EQUIPES } = require("../jeu/donnees.js"), val = p => p.pos === "G" ? p.def * 2 + p.pas * .2 : p.vit + p.pas + (p.pos === "D" ? p.def * 2 : p.tir * 1.5);
+const onze = c => { const l = EQUIPES[c].map(([n, nom, pos, vit, tir, pas, def, special]) => ({ n, nom, pos, vit, tir, pas, def, special })), q = (p, k) => l.filter(j => j.pos === p).sort((a, b) => val(b) - val(a)).slice(0, k); return [...q("G", 1), ...q("D", 2), ...q("M", 2), ...q("A", 2)]; };
+const NOUS = onze("Nini FC"), ADV = Object.keys(EQUIPES).filter(c => c !== "Nini FC" && (!process.env.CONTRE || c === process.env.CONTRE)); let tour = 0;
 
 function match(style, R, K, S) {
   const b = { facile: -5, normal: 0, expert: 5 }[niveau];
   const m = new Match({
-    nini: NOUS.map((s, i) => joueur(i, s, ["fusee", "eclair", "banane", "feuille"][i % 4])),
-    adv: EUX.map((s, i) => joueur(i, s.map(v => v + b + (rnd() - .5) * 12))), niveau, forme: +reglage, mi: DUREE * RYTHME,
+    nini: NOUS.map(p => ({ ...p })), adv: onze(ADV[tour++ % ADV.length]).map(p => ({ ...p, ...Object.fromEntries(["vit", "tir", "pas", "def"].map(k => [k, Math.min(95, p[k] + b)])) })), niveau, forme: +reglage, mi: DUREE * RYTHME,
     on: (e, p) => { if (e === "frappe" && p.t && hyp(CX - p.x, H - p.y) > 185) S.loin++; }
   });
   const kick = m.kick; m.kick = function (p, a, c, d, o) { if (p.t && p.role !== "G" && !(o && o.shot)) { S.passes++; if (o && o.to && o.to.y < p.y - 12) S.arriere++; } kick.call(this, p, a, c, d, o); };
