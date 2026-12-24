@@ -17,6 +17,8 @@ Rubriques : accueil, effectif, calendrier, boutique, actualités et page du club
 
 La saison et les réglages sont enregistrés dans le navigateur du joueur. Le jeu doit être ouvert par un serveur (pas en double-cliquant sur le fichier) pour que la musique soit calculée en arrière-plan.
 
+`outils-jeu/` contient les outils de réglage et de dessin, et `outils-jeu/NOTES.md` explique le fonctionnement du jeu. Ce dossier n'est pas publié sur le site.
+
 ## Déploiement sur Vercel
 
 Vercel lance `node scripts/build.mjs` (voir `vercel.json`) et sert le dossier `dist/`.

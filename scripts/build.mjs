@@ -16,7 +16,7 @@ const host = process.env.SITE_URL
   || "";
 const SITE = host.replace(/\/$/, "");
 
-const SKIP = new Set(["dist", "scripts", "node_modules", ".git", ".github", ".vercel", "vercel.json", "package.json", "README.md", ".gitignore"]);
+const SKIP = new Set(["dist", "scripts", "outils-jeu", "node_modules", ".git", ".github", ".vercel", "vercel.json", "package.json", "README.md", ".gitignore"]);
 
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
